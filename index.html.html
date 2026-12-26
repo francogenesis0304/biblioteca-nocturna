@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biblioteca Nocturna · Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #0d0a0e;
+      --bg-panel: #161018;
+      --bg-card: #1f1622;
+      --gold: #c9a24d;
+      --gold-soft: #e2c47d;
+      --crimson: #8b1e2d;
+      --crimson-bright: #b4293d;
+      --text-main: #f1e9dc;
+      --text-muted: #b3a79f;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: var(--bg-obsidian);
+      color: var(--text-main);
+      background-image:
+        radial-gradient(circle at 15% 0%, rgba(139, 30, 45, 0.24), transparent 45%),
+        radial-gradient(circle at 85% 8%, rgba(201, 162, 77, 0.14), transparent 42%);
+      min-height: 100vh;
+    }
+
+    .font-gothic {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    /* Baldas con volumen y ornamento sutil */
+    .shelf-tier {
+      position: relative;
+      padding: 0.65rem 0.45rem 0;
+    }
+
+    .shelf-plank {
+      height: 16px;
+      border-radius: 3px;
+      background: linear-gradient(180deg, #422b35 0%, #20131a 60%, #0d080b 100%);
+      border-top: 2px solid rgba(201, 162, 77, 0.72);
+      border-bottom: 3px solid #060406;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(241, 233, 220, 0.14);
+      position: relative;
+      margin-top: 4px;
+    }
+
+    .shelf-plank::after {
+      content: "";
+      position: absolute;
+      left: 14px;
+      right: 14px;
+      top: 5px;
+      height: 1px;
+      background: rgba(201, 162, 77, 0.25);
+    }
+
+    /* Lomos góticos con profundidad */
+    .spine-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      border-radius: 5px 5px 2px 2px;
+      border: 1.5px solid rgba(201, 162, 77, 0.62);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+      cursor: pointer;
+      overflow: hidden;
+      transform-origin: bottom center;
+      box-shadow:
+        inset 2px 0 0 rgba(241, 233, 220, 0.14),
+        inset -3px 0 6px rgba(0, 0, 0, 0.55),
+        0 6px 12px rgba(0, 0, 0, 0.45);
+    }
+
+    .spine-btn:hover {
+      transform: translateY(-8px) rotate(0deg) !important;
+      border-color: var(--gold-soft);
+      box-shadow: 0 14px 24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(201, 162, 77, 0.35);
+      z-index: 15;
+    }
+
+    .spine-btn::before,
+    .spine-btn::after {
+      content: "";
+      width: 82%;
+      height: 2px;
+      background: rgba(201, 162, 77, 0.62);
+      border-radius: 999px;
+      flex-shrink: 0;
+      z-index: 2;
+    }
+
+    .spine-pending {
+      background: linear-gradient(180deg, #1e1522 0%, #120c14 100%);
+      border-color: rgba(201, 162, 77, 0.48);
+      color: #d6c8b6;
+    }
+
+    .spine-reading {
+      background: linear-gradient(180deg, #6b1727 0%, #310b14 100%);
+      border-color: #e6a95c;
+      box-shadow: 0 0 16px rgba(180, 41, 61, 0.52), inset 0 0 8px rgba(201, 162, 77, 0.35);
+      color: #fff3e2;
+    }
+
+    .spine-read {
+      background: linear-gradient(180deg, #8b1e2d 0%, #5a1521 58%, #3c2018 100%);
+      border-color: var(--gold-soft);
+      color: #faeed8;
+    }
+
+    .spine-filtered-out {
+      opacity: 0.22;
+      filter: grayscale(0.75);
+    }
+
+    .spine-cover-mode {
+      background-color: #161018;
+    }
+
+    .spine-cover-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .spine-cover-scrim {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      height: 100%;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 2px;
+      background: linear-gradient(180deg, rgba(13, 10, 14, 0.82) 0%, rgba(13, 10, 14, 0.22) 50%, rgba(13, 10, 14, 0.88) 100%);
+    }
+
+    .ornament-svg {
+      stroke: rgba(201, 162, 77, 0.65);
+      fill: none;
+      stroke-width: 1.4;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #161018; }
+    ::-webkit-scrollbar-thumb { background: #3f2a34; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #c9a24d; }
+  </style>
+</head>
+<body class="antialiased selection:bg-[#8b1e2d] selection:text-white">
+
+  <!-- Cabecera limpia -->
+  <header class="sticky top-0 z-30 border-b border-[#c9a24d]/25 bg-[#0d0a0e]/95 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 class="font-gothic text-xl tracking-wide text-[#e2c47d] sm:text-2xl">
+            Biblioteca Nocturna · Dashboard
+          </h1>
+          <p class="text-xs text-[#b3a79f]">
+            Estantería ampliable · Guardado automático en este navegador
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="btnToggleView" type="button"
+            class="rounded-xl border border-[#c9a24d]/45 bg-[#1b1420] px-3.5 py-2 text-xs font-medium text-[#e2c47d] transition hover:border-[#e2c47d]">
+            Vista: Lomo gótico
+          </button>
+          <button id="btnAddBook" type="button"
+            class="rounded-xl bg-gradient-to-r from-[#8b1e2d] to-[#681421] px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:brightness-110">
+            + Añadir libro
+          </button>
+        </div>
+      </div>
+
+      <!-- Estadísticas -->
+      <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+        <div class="col-span-2 rounded-xl border border-[#c9a24d]/25 bg-[#161018] p-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="uppercase tracking-wider text-[#c9a24d]">Progreso hacia meta</span>
+            <div class="flex items-center gap-2">
+              <span id="progressLabel" class="font-semibold text-[#f1e9dc]">1 / 50 (2%)</span>
+              <label class="flex items-center gap-1 text-[11px] text-[#b3a79f]">
+                Meta:
+                <input id="goalInput" type="number" min="1" max="9999" value="50"
+                  class="w-16 rounded border border-[#c9a24d]/40 bg-[#0d0a0e] px-1.5 py-0.5 text-right text-xs text-[#e2c47d] focus:border-[#c9a24d] focus:outline-none" />
+              </label>
+            </div>
+          </div>
+          <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#0d0a0e] ring-1 ring-[#c9a24d]/25">
+            <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-[#8b1e2d] via-[#b4293d] to-[#c9a24d] transition-all duration-300" style="width: 2%"></div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[#c9a24d]/25 bg-[#161018] p-3">
+          <div class="text-[11px] uppercase tracking-wider text-[#b3a79f]">Leídos</div>
+          <div id="statRead" class="mt-1 font-gothic text-xl text-[#e2c47d]">1</div>
+        </div>
+
+        <div class="rounded-xl border border-[#c9a24d]/25 bg-[#161018] p-3">
+          <div class="text-[11px] uppercase tracking-wider text-[#b3a79f]">Leyendo / Pendientes</div>
+          <div class="mt-1 flex items-baseline gap-2">
+            <span id="statReading" class="font-gothic text-xl text-[#e06379]">0</span>
+            <span class="text-xs text-[#8d8079]">/</span>
+            <span id="statPending" class="font-gothic text-lg text-[#f1e9dc]">49</span>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-[#c9a24d]/25 bg-[#161018] p-3">
+          <div class="text-[11px] uppercase tracking-wider text-[#b3a79f]">Prom. páginas</div>
+          <div id="statAvgPages" class="mt-1 font-gothic text-xl text-[#f1e9dc]">0</div>
+        </div>
+      </div>
+
+      <!-- Búsqueda y filtros -->
+      <div class="mt-4 flex flex-col gap-3 md:flex-row md:items-center">
+        <div class="relative flex-1">
+          <input id="searchInput" type="search" placeholder="Buscar por título, subtítulo, autor, etiqueta o número..."
+            class="w-full rounded-xl border border-[#c9a24d]/30 bg-[#161018] px-4 py-2.5 text-sm text-[#f1e9dc] placeholder-[#8d8079] focus:border-[#c9a24d] focus:outline-none" />
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <select id="statusFilter"
+            class="rounded-xl border border-[#c9a24d]/30 bg-[#161018] px-3 py-2.5 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none">
+            <option value="all">Todos los estados</option>
+            <option value="read">Leídos</option>
+            <option value="reading">Leyendo</option>
+            <option value="pending">Por leer</option>
+          </select>
+          <select id="formatFilter"
+            class="rounded-xl border border-[#c9a24d]/30 bg-[#161018] px-3 py-2.5 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none">
+            <option value="all">Todos los formatos</option>
+            <option value="Físico">Físico</option>
+            <option value="Digital">Digital</option>
+            <option value="Audiolibro">Audiolibro</option>
+          </select>
+          <select id="genreFilter"
+            class="rounded-xl border border-[#c9a24d]/30 bg-[#161018] px-3 py-2.5 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none">
+            <option value="all">Todos los géneros/etiquetas</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Estantería principal -->
+  <main class="mx-auto max-w-7xl px-4 py-6 pb-28 sm:px-6">
+    <div class="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#b3a79f]">
+      <div class="flex flex-wrap items-center gap-4">
+        <span class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded-sm border border-[#e2c47d] bg-[#8b1e2d]"></span> Leído</span>
+        <span class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded-sm border border-[#e6a95c] bg-[#6b1727]"></span> Leyendo</span>
+        <span class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded-sm border border-[#c9a24d]/50 bg-[#1e1522]"></span> Por leer</span>
+      </div>
+      <span id="visibleCount">Mostrando 50 de 50 lomos</span>
+    </div>
+
+    <section id="bookshelf" class="space-y-5 rounded-2xl border border-[#c9a24d]/35 bg-[#161018] p-4 shadow-2xl sm:p-6"></section>
+
+    <div class="mt-4 flex items-center justify-center" aria-hidden="true">
+      <svg class="ornament-svg h-6 w-44" viewBox="0 0 180 28">
+        <path d="M4 18 Q44 4 86 18" />
+        <path d="M22 14 C16 6 28 4 32 12" />
+        <path d="M48 11 C45 3 58 4 58 13" />
+        <path d="M98 14 L106 6 L114 14 L106 22 Z" />
+        <path d="M126 18 Q154 6 176 18" />
+      </svg>
+    </div>
+  </main>
+
+  <!-- Botón inferior de herramientas (⚙️) -->
+  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2">
+    <div id="toolsPopover" class="hidden w-72 rounded-2xl border border-[#c9a24d]/45 bg-[#1c1421]/98 p-4 shadow-2xl backdrop-blur-md">
+      <div class="flex items-center justify-between border-b border-[#c9a24d]/20 pb-2">
+        <span class="font-gothic text-xs uppercase tracking-wider text-[#e2c47d]">Herramientas</span>
+        <button id="btnCloseTools" type="button" class="text-xs text-[#b3a79f] hover:text-white">✕</button>
+      </div>
+
+      <div class="mt-3 space-y-2">
+        <button id="btnBundleBackup" type="button"
+          class="w-full rounded-xl bg-gradient-to-r from-[#8b1e2d] to-[#681421] px-3 py-2.5 text-left text-xs font-semibold text-white transition hover:brightness-110">
+          Respaldo rápido (JSON + CSV)
+          <span class="block text-[10px] font-normal text-white/80">Descarga ambos archivos para iCloud Drive</span>
+        </button>
+
+        <label class="block w-full cursor-pointer rounded-xl border border-[#c9a24d]/40 bg-[#251b2b] px-3 py-2.5 text-left text-xs font-medium text-[#f1e9dc] transition hover:border-[#e2c47d]">
+          Importar archivo (.json o .csv)
+          <span class="block text-[10px] text-[#b3a79f]">Selector único de restauración</span>
+          <input id="inputImportUnified" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
+        </label>
+
+        <button id="btnToolsToggleView" type="button"
+          class="w-full rounded-xl border border-[#c9a24d]/30 bg-[#150f18] px-3 py-2 text-left text-xs text-[#e2c47d] transition hover:border-[#e2c47d]">
+          Alternar vista: Lomo gótico / Portada
+        </button>
+
+        <button id="btnResetDemo" type="button"
+          class="w-full rounded-xl border border-[#8b1e2d]/55 bg-[#291319] px-3 py-2 text-left text-xs text-[#f5d2d9] transition hover:bg-[#3d1822]">
+          Restablecer ejemplo inicial
+        </button>
+      </div>
+    </div>
+
+    <button id="btnOpenTools" type="button" aria-label="Abrir herramientas"
+      class="flex h-12 w-12 items-center justify-center rounded-full border border-[#c9a24d]/65 bg-[#1e1524] text-xl text-[#e2c47d] shadow-2xl transition hover:scale-105 hover:border-[#e2c47d]">
+      ⚙️
+    </button>
+  </div>
+
+  <!-- Notificación toast -->
+  <div id="toast" class="pointer-events-none fixed bottom-5 left-5 z-50 translate-y-4 rounded-xl border border-[#c9a24d]/50 bg-[#211827] px-4 py-2.5 text-sm text-[#f1e9dc] opacity-0 shadow-2xl transition duration-200"></div>
+
+  <!-- Modal Ficha de Lectura -->
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6">
+    <div role="dialog" aria-modal="true" aria-labelledby="modalTitle"
+      class="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#c9a24d]/45 bg-[#161018] p-5 shadow-2xl sm:p-7">
+
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#c9a24d]/25 pb-4">
+        <div>
+          <span id="modalSlotBadge" class="rounded-md border border-[#c9a24d]/40 bg-[#241b29] px-2.5 py-0.5 font-gothic text-xs text-[#e2c47d]">Lomo #1</span>
+          <h2 id="modalTitle" class="mt-1 font-gothic text-xl text-[#f1e9dc]">Ficha de Lectura</h2>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="btnDeleteBook" type="button"
+            class="hidden rounded-lg border border-[#8b1e2d]/70 bg-[#2d1218] px-3 py-1.5 text-xs font-medium text-[#ffc2ce] transition hover:bg-[#461822]">
+            Eliminar libro
+          </button>
+          <button id="btnClearBook" type="button"
+            class="rounded-lg border border-[#8b1e2d]/60 bg-[#281318] px-3 py-1.5 text-xs font-medium text-[#f5d2d9] transition hover:bg-[#3d1922]">
+            Vaciar ficha
+          </button>
+          <button id="btnCloseModal" type="button"
+            class="rounded-lg border border-[#c9a24d]/40 bg-[#1f1724] px-3 py-1.5 text-xs font-medium text-[#e2c47d] transition hover:bg-[#2c2133]">
+            Cerrar ✕
+          </button>
+        </div>
+      </div>
+
+      <form id="bookForm" class="mt-5 space-y-6">
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
+          <!-- Portada y vista previa en lomo -->
+          <div class="md:col-span-4">
+            <label class="block text-xs uppercase tracking-wider text-[#c9a24d]">Portada local</label>
+            <div class="mt-2 flex aspect-[2/3] w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#c9a24d]/50 bg-[#0d0a0e]">
+              <img id="coverPreview" src="" alt="Vista previa de portada" class="hidden h-full w-full object-cover" />
+              <div id="coverPlaceholder" class="px-4 text-center text-xs text-[#9f938c]">
+                Sin portada cargada<br />Sube captura o imagen JPG/PNG/WEBP
+              </div>
+            </div>
+
+            <div class="mt-3 rounded-xl border border-[#c9a24d]/25 bg-[#110c13] p-3">
+              <div class="text-[11px] uppercase tracking-wider text-[#b3a79f]">Vista previa en lomo</div>
+              <div class="mt-2 flex items-center gap-3">
+                <div id="spinePreview" class="spine-btn spine-pending spine-cover-mode h-24 w-9 flex-shrink-0">
+                  <img id="spinePreviewImg" src="" alt="" class="spine-cover-bg hidden" />
+                  <div class="spine-cover-scrim">
+                    <span id="spinePreviewNum" class="font-gothic text-[10px] font-semibold">1</span>
+                    <span class="text-[8px] opacity-80">LOMO</span>
+                  </div>
+                </div>
+                <p class="text-xs text-[#b3a79f]">
+                  Al activar <strong class="text-[#e2c47d]">Vista: Portada</strong>, este recorte se verá en la estantería.
+                </p>
+              </div>
+            </div>
+
+            <div class="mt-3 flex gap-2">
+              <label class="flex-1 cursor-pointer rounded-lg border border-[#c9a24d]/40 bg-[#1f1724] px-3 py-2 text-center text-xs font-medium text-[#f1e9dc] hover:border-[#e2c47d]">
+                Subir portada
+                <input id="coverInput" type="file" accept="image/*" class="hidden" />
+              </label>
+              <button id="btnRemoveCover" type="button"
+                class="rounded-lg border border-[#c9a24d]/25 bg-[#120d15] px-3 py-2 text-xs text-[#b3a79f] hover:text-white">
+                Quitar
+              </button>
+            </div>
+          </div>
+
+          <!-- Datos principales -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-8">
+            <div class="sm:col-span-2">
+              <label for="fTitle" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Título</label>
+              <input id="fTitle" type="text" placeholder="Ej. Drácula"
+                class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
+            </div>
+
+            <div class="sm:col-span-2">
+              <label for="fSubtitle" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Subtítulo</label>
+              <input id="fSubtitle" type="text" placeholder="Subtítulo, edición o ciclo (opcional)"
+                class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="fAuthor" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Autor</label>
+              <input id="fAuthor" type="text" placeholder="Nombre del autor"
+                class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="fGenre" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Género principal</label>
+              <input id="fGenre" type="text" list="genreSuggestions" placeholder="Gótico, Thriller, Terror..."
+                class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
+              <datalist id="genreSuggestions"></datalist>
+            </div>
+
+            <div class="sm:col-span-2 rounded-xl border border-[#c9a24d]/20 bg-[#110c13] p-3">
+              <label for="fCustomTagInput" class="block text-xs uppercase tracking-wider text-[#c9a24d]">
+                Géneros / etiquetas propias de este libro
+              </label>
+              <div class="mt-2 flex gap-2">
+                <input id="fCustomTagInput" type="text" placeholder="Ej. Dark Academia, Vampiros, Relectura..."
+                  class="flex-1 rounded-lg border border-[#c9a24d]/30 bg-[#0d0a0e] px-3 py-1.5 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
+                <button id="btnAddCustomTag" type="button"
+                  class="rounded-lg border border-[#c9a24d]/50 bg-[#261d2b] px-3 py-1.5 text-xs font-medium text-[#e2c47d] hover:border-[#e2c47d]">
+                  + Etiqueta
+                </button>
+              </div>
+              <div id="customTagsList" class="mt-2.5 flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div>
+              <label for="fPages" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Páginas</label>
+              <input id="fPages" type="number" min="0" placeholder="0"
+                class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="fStatus" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Estado</label>
+              <select id="fStatus"
+                class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none">
+                <option value="pending">Por leer</option>
+                <option value="reading">Leyendo</option>
+                <option value="read">Leído</option>
+              </select>
+            </div>
+
+            <div class="sm:col-span-2">
+              <span class="block text-xs uppercase tracking-wider text-[#c9a24d]">Formato</span>
+              <div class="mt-2 flex flex-wrap gap-2">
+                <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#c9a24d]/30 bg-[#0d0a0e] px-3 py-1.5 text-sm">
+                  <input type="radio" name="fFormat" value="Físico" class="accent-[#c9a24d]" /> Físico
+                </label>
+                <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#c9a24d]/30 bg-[#0d0a0e] px-3 py-1.5 text-sm">
+                  <input type="radio" name="fFormat" value="Digital" class="accent-[#c9a24d]" /> Digital
+                </label>
+                <label class="flex cursor-pointer items-center gap-2 rounded-lg border border-[#c9a24d]/30 bg-[#0d0a0e] px-3 py-1.5 text-sm">
+                  <input type="radio" name="fFormat" value="Audiolibro" class="accent-[#c9a24d]" /> Audiolibro
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label for="fStart" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Fecha de inicio</label>
+              <input id="fStart" type="date"
+                class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="fEnd" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Fecha de finalización</label>
+              <input id="fEnd" type="date"
+                class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
+            </div>
+
+            <div class="sm:col-span-2 rounded-xl border border-[#c9a24d]/20 bg-[#1f1724] px-4 py-2.5 text-xs text-[#b3a79f]">
+              Tiempo de lectura calculado: <span id="calculatedDays" class="font-semibold text-[#e2c47d]">— días</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Calificación estrellas -->
+        <div class="rounded-xl border border-[#c9a24d]/25 bg-[#110c13] p-4 text-center">
+          <div class="text-xs uppercase tracking-widest text-[#c9a24d]">Calificación (1 a 5 estrellas)</div>
+          <div id="starRating" class="mt-2 flex justify-center gap-2 text-2xl"></div>
+        </div>
+
+        <!-- Temas (1-5 círculos) y Personajes -->
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+          <div class="rounded-xl border border-[#c9a24d]/25 bg-[#110c13] p-4">
+            <h3 class="font-gothic text-sm uppercase tracking-wider text-[#c9a24d]">Temas (1–5 círculos)</h3>
+            <div id="themesContainer" class="mt-3 space-y-2.5"></div>
+          </div>
+
+          <div class="space-y-4 rounded-xl border border-[#c9a24d]/25 bg-[#110c13] p-4">
+            <h3 class="font-gothic text-sm uppercase tracking-wider text-[#c9a24d]">Personajes</h3>
+            <div>
+              <label for="fFavChar" class="block text-xs text-[#b3a79f]">Personaje favorito</label>
+              <input id="fFavChar" type="text"
+                class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
+            </div>
+            <div>
+              <label for="fLeastChar" class="block text-xs text-[#b3a79f]">Personaje que menos me gustó</label>
+              <input id="fLeastChar" type="text"
+                class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              <div>
+                <label for="fCried" class="block text-xs text-[#b3a79f]">¿Lloré?</label>
+                <select id="fCried"
+                  class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3 py-2 text-sm text-[#f1e9dc]">
+                  <option value="">Sin marcar</option>
+                  <option value="Sí">Sí</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+              <div>
+                <label for="fRecommend" class="block text-xs text-[#b3a79f]">Recomiendo</label>
+                <select id="fRecommend"
+                  class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3 py-2 text-sm text-[#f1e9dc]">
+                  <option value="">Sin marcar</option>
+                  <option value="Sí">Sí</option>
+                  <option value="Tal vez">Tal vez</option>
+                  <option value="No">No</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Frase, Mood, Notas y Opinión -->
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+          <div class="md:col-span-2">
+            <label for="fQuote" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Frase favorita</label>
+            <textarea id="fQuote" rows="2"
+              class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label for="fMood" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Mood</label>
+            <input id="fMood" type="text" placeholder="Niebla, tensión, obsesión..."
+              class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <label for="fNotes" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Notas</label>
+            <textarea id="fNotes" rows="3"
+              class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label for="fOpinion" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Opinión</label>
+            <textarea id="fOpinion" rows="3"
+              class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none"></textarea>
+          </div>
+        </div>
+
+        <!-- Bloques y subítems dinámicos -->
+        <div class="rounded-xl border border-[#c9a24d]/30 bg-[#110c13] p-4">
+          <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 class="font-gothic text-sm uppercase tracking-wider text-[#c9a24d]">
+                Bloques y subítems del libro
+              </h3>
+              <p class="text-xs text-[#b3a79f]">
+                Añade subtítulos/secciones, subrayados o citas, notas clave o listas libres.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <select id="newBlockType"
+                class="rounded-lg border border-[#c9a24d]/35 bg-[#0d0a0e] px-2.5 py-1.5 text-xs text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none">
+                <option value="subtitle">Subtítulo / Sección</option>
+                <option value="highlight">Subrayado / Cita</option>
+                <option value="keynote">Nota / Clave del libro</option>
+                <option value="list">Lista / Ítem libre</option>
+              </select>
+              <button id="btnAddBlock" type="button"
+                class="rounded-lg border border-[#c9a24d]/60 bg-[#261d2b] px-3 py-1.5 text-xs font-semibold text-[#e2c47d] hover:bg-[#34263b]">
+                + Añadir bloque
+              </button>
+            </div>
+          </div>
+          <div id="dynamicBlocksList" class="mt-4 space-y-3"></div>
+        </div>
+
+        <div class="flex flex-wrap justify-end gap-3 border-t border-[#c9a24d]/20 pt-4">
+          <button id="btnCancelModal" type="button"
+            class="rounded-xl border border-[#c9a24d]/30 bg-[#1f1724] px-5 py-2.5 text-sm text-[#b3a79f] hover:text-white">
+            Cancelar
+          </button>
+          <button type="submit"
+            class="rounded-xl bg-gradient-to-r from-[#8b1e2d] to-[#681421] px-6 py-2.5 text-sm font-semibold text-white shadow-lg hover:brightness-110">
+            Guardar ficha
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      // Clave estable para persistencia en localStorage
+      const STORAGE_KEY = 'biblioteca_nocturna_books_v1';
+      const GOAL_KEY = 'biblioteca_nocturna_goal_v1';
+      const VIEW_KEY = 'biblioteca_nocturna_view_v1';
+      const INITIAL_SLOTS = 50;
+      const THEMES = ['Romance', 'Plot', 'Miedo', 'Thriller', 'Humor', 'Spicy'];
+      const BLOCK_LABELS = {
+        subtitle: 'Subtítulo / Sección',
+        highlight: 'Subrayado / Cita',
+        keynote: 'Nota / Clave del libro',
+        list: 'Lista / Ítem libre'
+      };
+
+      let books = [];
+      let goalTarget = INITIAL_SLOTS;
+      let coverMode = false;
+      let activeSlot = null;
+      let draftCover = '';
+      let draftRating = 0;
+      let draftThemes = {};
+      let draftCustomTags = [];
+      let draftBlocks = [];
+
+      function createSampleCoverDataUrl() {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = 300;
+          canvas.height = 450;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return '';
+
+          const grad = ctx.createLinearGradient(0, 0, 0, 450);
+          grad.addColorStop(0, '#3a141d');
+          grad.addColorStop(0.55, '#170f1c');
+          grad.addColorStop(1, '#0d0a0e');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, 300, 450);
+
+          ctx.strokeStyle = '#c9a24d';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(16, 16, 268, 418);
+
+          ctx.fillStyle = '#e2c47d';
+          ctx.font = 'bold 23px Georgia, serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('LA SOMBRA DE', 150, 120);
+          ctx.fillText('LA CATEDRAL', 150, 152);
+
+          ctx.strokeStyle = 'rgba(226,196,125,0.65)';
+          ctx.beginPath();
+          ctx.moveTo(150, 190);
+          ctx.lineTo(108, 268);
+          ctx.lineTo(150, 346);
+          ctx.lineTo(192, 268);
+          ctx.closePath();
+          ctx.stroke();
+
+          ctx.fillStyle = '#d6c8b6';
+          ctx.font = '13px Georgia, serif';
+          ctx.fillText('EJEMPLO PRECARGADO', 150, 398);
+          return canvas.toDataURL('image/png');
+        } catch (err) {
+          return '';
+        }
+      }
+
+      function createEmptyBook(slot) {
+        return {
+          slot,
+          title: '',
+          subtitle: '',
+          author: '',
+          genre: '',
+          customTags: [],
+          pages: 0,
+          format: 'Digital',
+          status: 'pending',
+          startDate: '',
+          endDate: '',
+          rating: 0,
+          themes: { Romance: 0, Plot: 0, Miedo: 0, Thriller: 0, Humor: 0, Spicy: 0 },
+          favChar: '',
+          leastChar: '',
+          cried: '',
+          recommend: '',
+          quote: '',
+          mood: '',
+          notes: '',
+          opinion: '',
+          blocks: [],
+          cover: ''
+        };
+      }
+
+      function createInitialLibrary() {
+        const list = Array.from({ length: INITIAL_SLOTS }, (_, i) => createEmptyBook(i + 1));
+        list[0] = {
+          slot: 1,
+          title: 'La sombra de la catedral',
+          subtitle: 'Edición comentada · Ejemplo precargado',
+          author: 'E. R. Vance',
+          genre: 'Terror gótico',
+          customTags: ['Catedrales', 'Misterio', 'Kindle'],
+          pages: 412,
+          format: 'Digital',
+          status: 'read',
+          startDate: '2026-11-02',
+          endDate: '2026-11-18',
+          rating: 5,
+          themes: { Romance: 2, Plot: 5, Miedo: 4, Thriller: 4, Humor: 1, Spicy: 1 },
+          favChar: 'Clara',
+          leastChar: 'El inquisidor',
+          cried: 'Sí',
+          recommend: 'Sí',
+          quote: 'Las piedras guardan más memoria que los hombres.',
+          mood: 'Incienso, lluvia y sospecha',
+          notes: 'Ejemplo listo para editar o vaciar desde la ficha.',
+          opinion: 'Atmósfera impecable y ritmo sostenido.',
+          blocks: [
+            { id: 'ex_1', type: 'subtitle', label: 'Capítulo III · La cripta', text: 'Punto de giro principal' },
+            { id: 'ex_2', type: 'highlight', label: 'Subrayado p. 118', text: 'No temas a la oscuridad; teme a lo que aprende a ver en ella.' },
+            { id: 'ex_3', type: 'keynote', label: 'Clave del libro', text: 'La carta anónima cambia el motivo de toda la investigación.' },
+            { id: 'ex_4', type: 'list', label: 'Revisar al releer', text: 'Simbolismo del reloj de arena y los nombres en latín.' }
+          ],
+          cover: createSampleCoverDataUrl()
+        };
+        return list;
+      }
+
+      function normalizeBook(b, slot) {
+        const base = createEmptyBook(slot);
+        const safeTags = Array.isArray(b && b.customTags)
+          ? b.customTags.map(t => String(t || '').trim()).filter(Boolean)
+          : [];
+        const safeBlocks = Array.isArray(b && b.blocks)
+          ? b.blocks.map((blk, idx) => ({
+              id: blk && blk.id ? String(blk.id) : `blk_${slot}_${idx}_${Date.now()}`,
+              type: BLOCK_LABELS[blk && blk.type] ? blk.type : 'list',
+              label: String((blk && blk.label) || ''),
+              text: String((blk && blk.text) || '')
+            }))
+          : [];
+
+        return {
+          ...base,
+          ...(b || {}),
+          slot,
+          subtitle: String((b && b.subtitle) || ''),
+          customTags: Array.from(new Set(safeTags)),
+          themes: { ...base.themes, ...((b && b.themes) || {}) },
+          blocks: safeBlocks
+        };
+      }
+
+      function renumberBooks() {
+        books = books.map((b, i) => ({ ...b, slot: i + 1 }));
+      }
+
+      function showToast(msg) {
+        const toast = document.getElementById('toast');
+        toast.textContent = msg;
+        toast.classList.remove('opacity-0', 'translate-y-4');
+        clearTimeout(showToast._timer);
+        showToast._timer = setTimeout(() => {
+          toast.classList.add('opacity-0', 'translate-y-4');
+        }, 2800);
+      }
+
+      function saveBooks() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        } catch (err) {
+          showToast('Espacio lleno en el navegador: exporta el respaldo JSON.');
+        }
+      }
+
+      function loadBooks() {
+        try {
+          coverMode = localStorage.getItem(VIEW_KEY) === 'cover';
+          const savedGoal = Number(localStorage.getItem(GOAL_KEY) || INITIAL_SLOTS);
+          goalTarget = Number.isFinite(savedGoal) && savedGoal >= 1 ? Math.round(savedGoal) : INITIAL_SLOTS;
+
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            books = createInitialLibrary();
+            saveBooks();
+            return;
+          }
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed) || !parsed.length) {
+            books = createInitialLibrary();
+            saveBooks();
+            return;
+          }
+          books = parsed.map((b, i) => normalizeBook(b, i + 1));
+          renumberBooks();
+        } catch (err) {
+          books = createInitialLibrary();
+        }
+      }
+
+      function updateViewToggleUI() {
+        const label = coverMode ? 'Vista: Portada' : 'Vista: Lomo gótico';
+        document.getElementById('btnToggleView').textContent = label;
+        document.getElementById('btnToolsToggleView').textContent = `Alternar vista (${coverMode ? 'actual: Portada' : 'actual: Lomo gótico'})`;
+      }
+
+      function syncGenreFilterOptions() {
+        const select = document.getElementById('genreFilter');
+        const datalist = document.getElementById('genreSuggestions');
+        const prev = select.value;
+        const set = new Set(['Terror gótico', 'Gótico', 'Thriller', 'Fantasía oscura', 'Misterio', 'Clásicos']);
+
+        books.forEach(b => {
+          if (b.genre && b.genre.trim()) set.add(b.genre.trim());
+          if (Array.isArray(b.customTags)) {
+            b.customTags.forEach(t => { if (t && t.trim()) set.add(t.trim()); });
+          }
+        });
+
+        const sorted = Array.from(set).sort((a, b) => a.localeCompare(b, 'es'));
+        select.innerHTML = '<option value="all">Todos los géneros/etiquetas</option>';
+        datalist.innerHTML = '';
+
+        sorted.forEach(item => {
+          const opt = document.createElement('option');
+          opt.value = item;
+          opt.textContent = item;
+          select.appendChild(opt);
+
+          const dlOpt = document.createElement('option');
+          dlOpt.value = item;
+          datalist.appendChild(dlOpt);
+        });
+
+        if (Array.from(select.options).some(o => o.value === prev)) {
+          select.value = prev;
+        }
+      }
+
+      function matchesFilters(book) {
+        const q = document.getElementById('searchInput').value.trim().toLowerCase();
+        const status = document.getElementById('statusFilter').value;
+        const format = document.getElementById('formatFilter').value;
+        const genre = document.getElementById('genreFilter').value;
+
+        if (status !== 'all' && book.status !== status) return false;
+        if (format !== 'all' && book.format !== format) return false;
+        if (genre !== 'all') {
+          const inGenre = (book.genre || '').toLowerCase() === genre.toLowerCase();
+          const inTags = Array.isArray(book.customTags) && book.customTags.some(t => t.toLowerCase() === genre.toLowerCase());
+          if (!inGenre && !inTags) return false;
+        }
+        if (q) {
+          const tagsText = (book.customTags || []).join(' ');
+          const blocksText = (book.blocks || []).map(blk => `${blk.label} ${blk.text}`).join(' ');
+          const hay = `${book.slot} ${book.title} ${book.subtitle} ${book.author} ${book.genre} ${tagsText} ${blocksText}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }
+
+      function renderStats() {
+        const readCount = books.filter(b => b.status === 'read').length;
+        const readingCount = books.filter(b => b.status === 'reading').length;
+        const pendingCount = books.filter(b => b.status === 'pending').length;
+        const withPages = books.filter(b => Number(b.pages) > 0);
+        const avgPages = withPages.length
+          ? Math.round(withPages.reduce((acc, b) => acc + Number(b.pages), 0) / withPages.length)
+          : 0;
+
+        const pct = Math.min(100, Math.round((readCount / Math.max(1, goalTarget)) * 100));
+        document.getElementById('goalInput').value = goalTarget;
+        document.getElementById('progressLabel').textContent = `${readCount} / ${goalTarget} (${pct}%)`;
+        document.getElementById('progressBar').style.width = `${pct}%`;
+        document.getElementById('statRead').textContent = readCount;
+        document.getElementById('statReading').textContent = readingCount;
+        document.getElementById('statPending').textContent = pendingCount;
+        document.getElementById('statAvgPages').textContent = avgPages;
+      }
+
+      function createShelfOrnament(variant) {
+        const wrap = document.createElement('div');
+        wrap.className = 'hidden sm:flex items-end justify-center pb-1 select-none opacity-80';
+        wrap.setAttribute('aria-hidden', 'true');
+        const paths = variant === 'left'
+          ? '<path d="M12 72 Q10 40 16 14"/><path d="M12 46 C4 40 5 28 13 33"/><path d="M14 26 C10 14 20 12 21 22"/>'
+          : '<rect x="8" y="42" width="18" height="30" rx="2"/><path d="M17 28 Q21 35 17 42 Q13 35 17 28 Z"/><path d="M17 54 C14 50 11 54 17 61 C23 54 20 50 17 54 Z"/>';
+        wrap.innerHTML = `<svg class="ornament-svg h-20 w-8" viewBox="0 0 32 76">${paths}</svg>`;
+        return wrap;
+      }
+
+      function renderShelf() {
+        const container = document.getElementById('bookshelf');
+        container.innerHTML = '';
+
+        let visibleTotal = 0;
+        const heights = [124, 138, 114, 132, 120, 140, 116, 134, 126, 136];
+        const widths = ['92%', '100%', '88%', '96%', '94%', '100%', '90%', '98%', '92%', '96%'];
+        const tilts = [0, 0, -4, 0, 0, 0, 4.2, 0, 0, -3];
+        const shelfCount = Math.ceil(books.length / 10);
+
+        for (let shelf = 0; shelf < shelfCount; shelf++) {
+          const shelfBlock = document.createElement('div');
+          shelfBlock.className = 'shelf-tier';
+
+          const rowWrap = document.createElement('div');
+          rowWrap.className = 'flex items-end gap-2';
+          rowWrap.appendChild(createShelfOrnament('left'));
+
+          const row = document.createElement('div');
+          row.className = 'grid flex-1 grid-cols-5 items-end gap-1.5 px-1 sm:grid-cols-10 sm:gap-2';
+
+          for (let i = 0; i < 10; i++) {
+            const idx = shelf * 10 + i;
+            if (idx >= books.length) break;
+            const book = books[idx];
+            const isMatch = matchesFilters(book);
+            if (isMatch) visibleTotal++;
+
+            const useCover = coverMode && Boolean(book.cover);
+            const tilt = tilts[(idx + shelf) % tilts.length];
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.style.height = `${heights[(idx * 3 + shelf) % heights.length]}px`;
+            btn.style.width = widths[(idx + shelf * 2) % widths.length];
+            btn.style.margin = '0 auto';
+            if (tilt !== 0) btn.style.transform = `rotate(${tilt}deg)`;
+
+            btn.className = `spine-btn spine-${book.status} ${useCover ? 'spine-cover-mode' : ''} ${isMatch ? '' : 'spine-filtered-out'}`;
+            btn.title = book.title ? `#${book.slot} · ${book.title}` : `Lomo #${book.slot} (libre)`;
+
+            if (useCover) {
+              const img = document.createElement('img');
+              img.src = book.cover;
+              img.alt = book.title || `Portada #${book.slot}`;
+              img.className = 'spine-cover-bg';
+              btn.appendChild(img);
+
+              const scrim = document.createElement('div');
+              scrim.className = 'spine-cover-scrim';
+
+              const numEl = document.createElement('span');
+              numEl.className = 'font-gothic text-[10px] font-semibold text-[#e2c47d]';
+              numEl.textContent = book.slot;
+
+              const titleEl = document.createElement('span');
+              titleEl.className = 'max-w-full truncate px-0.5 text-[8px] font-medium text-white/95';
+              titleEl.textContent = book.title || '';
+
+              scrim.append(numEl, titleEl);
+              btn.appendChild(scrim);
+            } else {
+              const numEl = document.createElement('span');
+              numEl.className = 'font-gothic text-[11px] font-semibold tracking-wide';
+              numEl.textContent = book.slot;
+
+              const titleEl = document.createElement('span');
+              titleEl.className = 'max-w-full truncate px-1 text-[9px] leading-tight opacity-90';
+              titleEl.style.writingMode = 'vertical-rl';
+              titleEl.style.transform = 'rotate(180deg)';
+              titleEl.textContent = book.title || '';
+
+              btn.append(numEl, titleEl);
+            }
+
+            btn.addEventListener('click', () => openModal(book.slot));
+            row.appendChild(btn);
+          }
+
+          rowWrap.appendChild(row);
+          rowWrap.appendChild(createShelfOrnament('right'));
+
+          const plank = document.createElement('div');
+          plank.className = 'shelf-plank';
+
+          shelfBlock.append(rowWrap, plank);
+          container.appendChild(shelfBlock);
+        }
+
+        document.getElementById('visibleCount').textContent = `Mostrando ${visibleTotal} de ${books.length} lomos`;
+      }
+
+      function renderStars() {
+        const wrap = document.getElementById('starRating');
+        wrap.innerHTML = '';
+        for (let i = 1; i <= 5; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = i <= draftRating ? '★' : '☆';
+          btn.className = i <= draftRating ? 'text-[#e2c47d]' : 'text-[#6c605c] hover:text-[#c9a24d]';
+          btn.addEventListener('click', () => {
+            draftRating = draftRating === i ? 0 : i;
+            renderStars();
+          });
+          wrap.appendChild(btn);
+        }
+      }
+
+      function renderThemes() {
+        const wrap = document.getElementById('themesContainer');
+        wrap.innerHTML = '';
+        THEMES.forEach(theme => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-2';
+
+          const label = document.createElement('span');
+          label.className = 'text-xs text-[#f1e9dc]';
+          label.textContent = theme;
+
+          const dots = document.createElement('div');
+          dots.className = 'flex gap-1.5';
+          const currentVal = Number(draftThemes[theme] || 0);
+
+          for (let v = 1; v <= 5; v++) {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = `h-5 w-5 rounded-full border transition ${
+              v <= currentVal
+                ? 'border-[#e2c47d] bg-[#8b1e2d]'
+                : 'border-[#c9a24d]/40 bg-[#0d0a0e] hover:border-[#c9a24d]'
+            }`;
+            dot.title = `${theme}: ${v}/5`;
+            dot.addEventListener('click', () => {
+              draftThemes[theme] = draftThemes[theme] === v ? 0 : v;
+              renderThemes();
+            });
+            dots.appendChild(dot);
+          }
+
+          row.append(label, dots);
+          wrap.appendChild(row);
+        });
+      }
+
+      function renderCustomTags() {
+        const wrap = document.getElementById('customTagsList');
+        wrap.innerHTML = '';
+        if (!draftCustomTags.length) {
+          wrap.innerHTML = '<span class="text-xs text-[#8d8079]">Sin etiquetas propias todavía.</span>';
+          return;
+        }
+        draftCustomTags.forEach((tag, idx) => {
+          const chip = document.createElement('span');
+          chip.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#c9a24d]/45 bg-[#231a29] px-2.5 py-0.5 text-xs text-[#e2c47d]';
+          chip.textContent = tag;
+          const del = document.createElement('button');
+          del.type = 'button';
+          del.textContent = '×';
+          del.className = 'text-[#e06379] hover:text-white';
+          del.addEventListener('click', () => {
+            draftCustomTags.splice(idx, 1);
+            renderCustomTags();
+          });
+          chip.appendChild(del);
+          wrap.appendChild(chip);
+        });
+      }
+
+      function renderDynamicBlocks() {
+        const wrap = document.getElementById('dynamicBlocksList');
+        wrap.innerHTML = '';
+
+        if (!draftBlocks.length) {
+          wrap.innerHTML = '<div class="rounded-lg border border-dashed border-[#c9a24d]/25 p-4 text-center text-xs text-[#9f938c]">No hay bloques extra en esta ficha. Usa "+ Añadir bloque" para agregar subtítulos, subrayados o listas.</div>';
+          return;
+        }
+
+        draftBlocks.forEach((blk, idx) => {
+          const card = document.createElement('div');
+          card.className = 'rounded-xl border border-[#c9a24d]/25 bg-[#17121c] p-3';
+
+          const top = document.createElement('div');
+          top.className = 'flex flex-wrap items-center justify-between gap-2 pb-2';
+
+          const typeSelect = document.createElement('select');
+          typeSelect.className = 'rounded-lg border border-[#c9a24d]/30 bg-[#0d0a0e] px-2 py-1 text-xs text-[#e2c47d]';
+          Object.entries(BLOCK_LABELS).forEach(([val, label]) => {
+            const opt = document.createElement('option');
+            opt.value = val;
+            opt.textContent = label;
+            if (blk.type === val) opt.selected = true;
+            typeSelect.appendChild(opt);
+          });
+          typeSelect.addEventListener('change', () => { blk.type = typeSelect.value; });
+
+          const actions = document.createElement('div');
+          actions.className = 'flex items-center gap-1';
+
+          const upBtn = document.createElement('button');
+          upBtn.type = 'button';
+          upBtn.textContent = '↑';
+          upBtn.disabled = idx === 0;
+          upBtn.className = 'rounded border border-[#c9a24d]/30 px-2 py-0.5 text-xs text-[#f1e9dc] disabled:opacity-35';
+          upBtn.addEventListener('click', () => {
+            [draftBlocks[idx - 1], draftBlocks[idx]] = [draftBlocks[idx], draftBlocks[idx - 1]];
+            renderDynamicBlocks();
+          });
+
+          const downBtn = document.createElement('button');
+          downBtn.type = 'button';
+          downBtn.textContent = '↓';
+          downBtn.disabled = idx === draftBlocks.length - 1;
+          downBtn.className = 'rounded border border-[#c9a24d]/30 px-2 py-0.5 text-xs text-[#f1e9dc] disabled:opacity-35';
+          downBtn.addEventListener('click', () => {
+            [draftBlocks[idx + 1], draftBlocks[idx]] = [draftBlocks[idx], draftBlocks[idx + 1]];
+            renderDynamicBlocks();
+          });
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.textContent = 'Borrar';
+          delBtn.className = 'rounded border border-[#8b1e2d]/60 bg-[#281318] px-2 py-0.5 text-xs text-[#f5d2d9] hover:bg-[#3c1922]';
+          delBtn.addEventListener('click', () => {
+            draftBlocks.splice(idx, 1);
+            renderDynamicBlocks();
+          });
+
+          actions.append(upBtn, downBtn, delBtn);
+          top.append(typeSelect, actions);
+
+          const labelInput = document.createElement('input');
+          labelInput.type = 'text';
+          labelInput.value = blk.label || '';
+          labelInput.placeholder = 'Título o etiqueta del bloque (ej. Capítulo 4, Subrayado p. 80...)';
+          labelInput.className = 'mt-1 w-full rounded-lg border border-[#c9a24d]/25 bg-[#0d0a0e] px-3 py-1.5 text-xs text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none';
+          labelInput.addEventListener('input', () => { blk.label = labelInput.value; });
+
+          const textArea = document.createElement('textarea');
+          textArea.rows = blk.type === 'subtitle' ? 1 : 3;
+          textArea.value = blk.text || '';
+          textArea.placeholder = blk.type === 'highlight' ? 'Pega aquí lo que subrayaste...' : 'Escribe el contenido o ítem...';
+          textArea.className = 'mt-2 w-full rounded-lg border border-[#c9a24d]/25 bg-[#0d0a0e] px-3 py-1.5 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none';
+          textArea.addEventListener('input', () => { blk.text = textArea.value; });
+
+          card.append(top, labelInput, textArea);
+          wrap.appendChild(card);
+        });
+      }
+
+      function updateCoverPreview() {
+        const img = document.getElementById('coverPreview');
+        const placeholder = document.getElementById('coverPlaceholder');
+        const spineImg = document.getElementById('spinePreviewImg');
+        const spinePreview = document.getElementById('spinePreview');
+        const status = document.getElementById('fStatus').value || 'pending';
+
+        spinePreview.className = `spine-btn spine-${status} spine-cover-mode h-24 w-9 flex-shrink-0`;
+
+        if (draftCover) {
+          img.src = draftCover;
+          img.classList.remove('hidden');
+          placeholder.classList.add('hidden');
+          spineImg.src = draftCover;
+          spineImg.classList.remove('hidden');
+        } else {
+          img.src = '';
+          img.classList.add('hidden');
+          placeholder.classList.remove('hidden');
+          spineImg.src = '';
+          spineImg.classList.add('hidden');
+        }
+      }
+
+      function updateCalculatedDays() {
+        const start = document.getElementById('fStart').value;
+        const end = document.getElementById('fEnd').value;
+        const out = document.getElementById('calculatedDays');
+        if (!start || !end) {
+          out.textContent = '— días';
+          return;
+        }
+        const diff = Math.round((new Date(end) - new Date(start)) / 86400000);
+        out.textContent = diff >= 0 ? `${diff + 1} días` : 'Fecha fin anterior a inicio';
+      }
+
+      function openModal(slot) {
+        activeSlot = slot;
+        const book = books[slot - 1];
+
+        document.getElementById('modalSlotBadge').textContent = `Lomo #${slot}`;
+        document.getElementById('spinePreviewNum').textContent = String(slot);
+        document.getElementById('modalTitle').textContent = book.title ? book.title : `Ficha de Lectura · #${slot}`;
+        document.getElementById('fTitle').value = book.title || '';
+        document.getElementById('fSubtitle').value = book.subtitle || '';
+        document.getElementById('fAuthor').value = book.author || '';
+        document.getElementById('fGenre').value = book.genre || '';
+        document.getElementById('fPages').value = book.pages || '';
+        document.getElementById('fStatus').value = book.status || 'pending';
+        document.getElementById('fStart').value = book.startDate || '';
+        document.getElementById('fEnd').value = book.endDate || '';
+        document.getElementById('fFavChar').value = book.favChar || '';
+        document.getElementById('fLeastChar').value = book.leastChar || '';
+        document.getElementById('fCried').value = book.cried || '';
+        document.getElementById('fRecommend').value = book.recommend || '';
+        document.getElementById('fQuote').value = book.quote || '';
+        document.getElementById('fMood').value = book.mood || '';
+        document.getElementById('fNotes').value = book.notes || '';
+        document.getElementById('fOpinion').value = book.opinion || '';
+
+        document.getElementById('btnDeleteBook').classList.toggle('hidden', books.length <= 1);
+
+        document.querySelectorAll('input[name="fFormat"]').forEach(r => {
+          r.checked = r.value === (book.format || 'Digital');
+        });
+
+        draftCover = book.cover || '';
+        draftRating = Number(book.rating || 0);
+        draftThemes = { Romance: 0, Plot: 0, Miedo: 0, Thriller: 0, Humor: 0, Spicy: 0, ...(book.themes || {}) };
+        draftCustomTags = Array.isArray(book.customTags) ? [...book.customTags] : [];
+        draftBlocks = Array.isArray(book.blocks) ? book.blocks.map(blk => ({ ...blk })) : [];
+
+        updateCoverPreview();
+        updateCalculatedDays();
+        renderStars();
+        renderThemes();
+        renderCustomTags();
+        renderDynamicBlocks();
+
+        const backdrop = document.getElementById('modalBackdrop');
+        backdrop.classList.remove('hidden');
+        backdrop.classList.add('flex');
+      }
+
+      function closeModal() {
+        const backdrop = document.getElementById('modalBackdrop');
+        backdrop.classList.add('hidden');
+        backdrop.classList.remove('flex');
+        activeSlot = null;
+      }
+
+      function escapeCsv(val) {
+        const str = String(val ?? '');
+        return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
+      }
+
+      function parseCsvLine(line) {
+        const result = [];
+        let current = '';
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+          const ch = line[i];
+          if (inQuotes) {
+            if (ch === '"' && line[i + 1] === '"') { current += '"'; i++; }
+            else if (ch === '"') { inQuotes = false; }
+            else { current += ch; }
+          } else if (ch === '"') { inQuotes = true; }
+          else if (ch === ',') { result.push(current); current = ''; }
+          else { current += ch; }
+        }
+        result.push(current);
+        return result;
+      }
+
+      function buildCsvContent() {
+        const headers = [
+          'slot', 'title', 'subtitle', 'author', 'genre', 'customTags', 'pages', 'format', 'status',
+          'startDate', 'endDate', 'rating', 'romance', 'plot', 'miedo', 'thriller', 'humor', 'spicy',
+          'favChar', 'leastChar', 'cried', 'recommend', 'quote', 'mood', 'notes', 'opinion', 'blocksJson'
+        ];
+        const lines = [headers.join(',')];
+        books.forEach(b => {
+          lines.push([
+            b.slot, b.title, b.subtitle, b.author, b.genre,
+            (b.customTags || []).join(' | '), b.pages, b.format, b.status,
+            b.startDate, b.endDate, b.rating,
+            b.themes.Romance, b.themes.Plot, b.themes.Miedo,
+            b.themes.Thriller, b.themes.Humor, b.themes.Spicy,
+            b.favChar, b.leastChar, b.cried, b.recommend,
+            b.quote, b.mood, b.notes, b.opinion,
+            JSON.stringify(b.blocks || [])
+          ].map(escapeCsv).join(','));
+        });
+        return lines.join('\n');
+      }
+
+      function downloadFile(filename, content, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      function runBundleBackup() {
+        const stamp = new Date().toISOString().slice(0, 10);
+        downloadFile(`biblioteca-nocturna-${stamp}.json`, JSON.stringify({ goal: goalTarget, books }, null, 2), 'application/json');
+        setTimeout(() => {
+          downloadFile(`biblioteca-nocturna-${stamp}.csv`, buildCsvContent(), 'text/csv;charset=utf-8;');
+        }, 250);
+        showToast('Respaldo conjunto (JSON + CSV) iniciado.');
+      }
+
+      function importJsonText(text) {
+        const parsed = JSON.parse(text);
+        const rawBooks = Array.isArray(parsed)
+          ? parsed
+          : (parsed && Array.isArray(parsed.books) ? parsed.books : null);
+
+        if (!rawBooks || !rawBooks.length) {
+          showToast('El JSON no contiene libros válidos.');
+          return;
+        }
+        if (parsed && !Array.isArray(parsed) && Number(parsed.goal) >= 1) {
+          goalTarget = Math.round(Number(parsed.goal));
+          try { localStorage.setItem(GOAL_KEY, String(goalTarget)); } catch (e) {}
+        }
+        books = rawBooks.map((b, i) => normalizeBook(b, i + 1));
+        renumberBooks();
+        saveBooks();
+        syncGenreFilterOptions();
+        renderStats();
+        renderShelf();
+        showToast(`JSON restaurado (${books.length} libros).`);
+      }
+
+      function importCsvText(text) {
+        const rawLines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+        if (rawLines.length < 2) {
+          showToast('El CSV está vacío.');
+          return;
+        }
+        const headers = parseCsvLine(rawLines[0]).map(h => h.trim());
+        const idxMap = Object.fromEntries(headers.map((h, i) => [h, i]));
+
+        for (let r = 1; r < rawLines.length; r++) {
+          const cols = parseCsvLine(rawLines[r]);
+          const slot = Number(cols[idxMap.slot] || r);
+          if (slot < 1) continue;
+          while (books.length < slot) books.push(createEmptyBook(books.length + 1));
+
+          const existing = books[slot - 1];
+          const getVal = (key, fallback = '') => (idxMap[key] !== undefined ? (cols[idxMap[key]] ?? fallback) : fallback);
+          const rawTags = getVal('customTags', '');
+          const parsedTags = rawTags ? rawTags.split('|').map(t => t.trim()).filter(Boolean) : existing.customTags;
+
+          let parsedBlocks = existing.blocks;
+          const rawBlocks = getVal('blocksJson', '');
+          if (rawBlocks) {
+            try {
+              const arr = JSON.parse(rawBlocks);
+              if (Array.isArray(arr)) parsedBlocks = arr;
+            } catch (e) {}
+          }
+
+          books[slot - 1] = normalizeBook({
+            ...existing,
+            title: getVal('title', existing.title),
+            subtitle: getVal('subtitle', existing.subtitle),
+            author: getVal('author', existing.author),
+            genre: getVal('genre', existing.genre),
+            customTags: parsedTags,
+            pages: Math.max(0, Number(getVal('pages', existing.pages) || 0)),
+            format: ['Físico', 'Digital', 'Audiolibro'].includes(getVal('format')) ? getVal('format') : existing.format,
+            status: ['pending', 'reading', 'read'].includes(getVal('status')) ? getVal('status') : existing.status,
+            startDate: getVal('startDate', existing.startDate),
+            endDate: getVal('endDate', existing.endDate),
+            rating: Math.min(5, Math.max(0, Number(getVal('rating', existing.rating) || 0))),
+            themes: {
+              Romance: Math.min(5, Math.max(0, Number(getVal('romance', existing.themes.Romance) || 0))),
+              Plot: Math.min(5, Math.max(0, Number(getVal('plot', existing.themes.Plot) || 0))),
+              Miedo: Math.min(5, Math.max(0, Number(getVal('miedo', existing.themes.Miedo) || 0))),
+              Thriller: Math.min(5, Math.max(0, Number(getVal('thriller', existing.themes.Thriller) || 0))),
+              Humor: Math.min(5, Math.max(0, Number(getVal('humor', existing.themes.Humor) || 0))),
+              Spicy: Math.min(5, Math.max(0, Number(getVal('spicy', existing.themes.Spicy) || 0)))
+            },
+            favChar: getVal('favChar', existing.favChar),
+            leastChar: getVal('leastChar', existing.leastChar),
+            cried: getVal('cried', existing.cried),
+            recommend: getVal('recommend', existing.recommend),
+            quote: getVal('quote', existing.quote),
+            mood: getVal('mood', existing.mood),
+            notes: getVal('notes', existing.notes),
+            opinion: getVal('opinion', existing.opinion),
+            blocks: parsedBlocks
+          }, slot);
+        }
+
+        renumberBooks();
+        saveBooks();
+        syncGenreFilterOptions();
+        renderStats();
+        renderShelf();
+        showToast('CSV importado correctamente.');
+      }
+
+      // Eventos
+      document.getElementById('btnAddBook').addEventListener('click', () => {
+        const nextSlot = books.length + 1;
+        books.push(createEmptyBook(nextSlot));
+        if (books.length > goalTarget) {
+          goalTarget = books.length;
+          try { localStorage.setItem(GOAL_KEY, String(goalTarget)); } catch (e) {}
+        }
+        saveBooks();
+        renderStats();
+        renderShelf();
+        openModal(nextSlot);
+        showToast(`Libro #${nextSlot} añadido.`);
+      });
+
+      function toggleCoverMode() {
+        coverMode = !coverMode;
+        try { localStorage.setItem(VIEW_KEY, coverMode ? 'cover' : 'spine'); } catch (e) {}
+        updateViewToggleUI();
+        renderShelf();
+        showToast(coverMode ? 'Vista de portadas activada.' : 'Vista de lomos góticos activada.');
+      }
+
+      document.getElementById('btnToggleView').addEventListener('click', toggleCoverMode);
+      document.getElementById('btnToolsToggleView').addEventListener('click', toggleCoverMode);
+
+      document.getElementById('goalInput').addEventListener('change', (e) => {
+        goalTarget = Math.max(1, Math.min(9999, Math.round(Number(e.target.value) || INITIAL_SLOTS)));
+        try { localStorage.setItem(GOAL_KEY, String(goalTarget)); } catch (e) {}
+        renderStats();
+      });
+
+      const toolsPopover = document.getElementById('toolsPopover');
+      document.getElementById('btnOpenTools').addEventListener('click', () => toolsPopover.classList.toggle('hidden'));
+      document.getElementById('btnCloseTools').addEventListener('click', () => toolsPopover.classList.add('hidden'));
+      document.getElementById('btnBundleBackup').addEventListener('click', runBundleBackup);
+
+      document.getElementById('inputImportUnified').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          const text = String(reader.result || '');
+          try {
+            if (file.name.toLowerCase().endsWith('.csv')) importCsvText(text);
+            else importJsonText(text);
+          } catch (err) {
+            showToast('No se pudo importar el archivo seleccionado.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        books = createInitialLibrary();
+        goalTarget = INITIAL_SLOTS;
+        saveBooks();
+        try { localStorage.setItem(GOAL_KEY, String(goalTarget)); } catch (e) {}
+        syncGenreFilterOptions();
+        renderStats();
+        renderShelf();
+        toolsPopover.classList.add('hidden');
+        showToast('Ejemplo inicial restaurado.');
+      });
+
+      document.getElementById('btnAddCustomTag').addEventListener('click', () => {
+        const input = document.getElementById('fCustomTagInput');
+        const tag = input.value.trim();
+        if (!tag) return;
+        if (!draftCustomTags.some(t => t.toLowerCase() === tag.toLowerCase())) {
+          draftCustomTags.push(tag);
+          renderCustomTags();
+        }
+        input.value = '';
+        input.focus();
+      });
+
+      document.getElementById('fCustomTagInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          document.getElementById('btnAddCustomTag').click();
+        }
+      });
+
+      document.getElementById('btnAddBlock').addEventListener('click', () => {
+        const type = document.getElementById('newBlockType').value;
+        draftBlocks.push({
+          id: `blk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          type,
+          label: '',
+          text: ''
+        });
+        renderDynamicBlocks();
+      });
+
+      document.getElementById('bookForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (!activeSlot) return;
+
+        const savedSlot = activeSlot;
+        const checkedFormat = document.querySelector('input[name="fFormat"]:checked');
+        books[savedSlot - 1] = normalizeBook({
+          title: document.getElementById('fTitle').value.trim(),
+          subtitle: document.getElementById('fSubtitle').value.trim(),
+          author: document.getElementById('fAuthor').value.trim(),
+          genre: document.getElementById('fGenre').value.trim(),
+          customTags: [...draftCustomTags],
+          pages: Math.max(0, Number(document.getElementById('fPages').value || 0)),
+          format: checkedFormat ? checkedFormat.value : 'Digital',
+          status: document.getElementById('fStatus').value,
+          startDate: document.getElementById('fStart').value,
+          endDate: document.getElementById('fEnd').value,
+          rating: draftRating,
+          themes: { ...draftThemes },
+          favChar: document.getElementById('fFavChar').value.trim(),
+          leastChar: document.getElementById('fLeastChar').value.trim(),
+          cried: document.getElementById('fCried').value,
+          recommend: document.getElementById('fRecommend').value,
+          quote: document.getElementById('fQuote').value.trim(),
+          mood: document.getElementById('fMood').value.trim(),
+          notes: document.getElementById('fNotes').value.trim(),
+          opinion: document.getElementById('fOpinion').value.trim(),
+          blocks: draftBlocks.map(blk => ({ ...blk })),
+          cover: draftCover
+        }, savedSlot);
+
+        saveBooks();
+        syncGenreFilterOptions();
+        renderStats();
+        renderShelf();
+        closeModal();
+        showToast(`Ficha #${savedSlot} guardada.`);
+      });
+
+      document.getElementById('btnDeleteBook').addEventListener('click', () => {
+        if (!activeSlot || books.length <= 1) return;
+        books.splice(activeSlot - 1, 1);
+        renumberBooks();
+        saveBooks();
+        syncGenreFilterOptions();
+        renderStats();
+        renderShelf();
+        closeModal();
+        showToast('Libro eliminado y lomos renumerados.');
+      });
+
+      document.getElementById('btnClearBook').addEventListener('click', () => {
+        if (!activeSlot) return;
+        const clearedSlot = activeSlot;
+        books[clearedSlot - 1] = createEmptyBook(clearedSlot);
+        saveBooks();
+        syncGenreFilterOptions();
+        renderStats();
+        renderShelf();
+        closeModal();
+        showToast(`Ficha #${clearedSlot} vaciada.`);
+      });
+
+      document.getElementById('coverInput').addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          draftCover = typeof reader.result === 'string' ? reader.result : '';
+          updateCoverPreview();
+        };
+        reader.readAsDataURL(file);
+      });
+
+      document.getElementById('btnRemoveCover').addEventListener('click', () => {
+        draftCover = '';
+        document.getElementById('coverInput').value = '';
+        updateCoverPreview();
+      });
+
+      document.getElementById('fStatus').addEventListener('change', updateCoverPreview);
+      document.getElementById('fStart').addEventListener('change', updateCalculatedDays);
+      document.getElementById('fEnd').addEventListener('change', updateCalculatedDays);
+      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
+      document.getElementById('btnCancelModal').addEventListener('click', closeModal);
+      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      });
+
+      document.getElementById('searchInput').addEventListener('input', renderShelf);
+      document.getElementById('statusFilter').addEventListener('change', renderShelf);
+      document.getElementById('formatFilter').addEventListener('change', renderShelf);
+      document.getElementById('genreFilter').addEventListener('change', renderShelf);
+
+      // Arranque
+      loadBooks();
+      updateViewToggleUI();
+      syncGenreFilterOptions();
+      renderStats();
+      renderShelf();
+    })();
+  </script>
+</body>
+</html>
