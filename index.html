@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Biblioteca Nocturna · Dashboard</title>
   <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -32,7 +32,8 @@
       background-image:
         radial-gradient(circle at 15% 0%, rgba(139, 30, 45, 0.24), transparent 45%),
         radial-gradient(circle at 85% 8%, rgba(201, 162, 77, 0.14), transparent 42%);
-      min-height: 100vh;
+      min-height: 100dvh;
+      overflow-x: hidden;
     }
 
     .font-gothic {
@@ -41,13 +42,13 @@
 
     .shelf-tier {
       position: relative;
-      padding: 0.65rem 0.45rem 0;
+      padding: 0.65rem 0.25rem 0;
     }
 
     .shelf-row-wrap {
       display: flex;
       align-items: flex-end;
-      gap: 0.5rem;
+      gap: 0.45rem;
     }
 
     .shelf-flank {
@@ -65,6 +66,35 @@
     @media (min-width: 1024px) {
       .shelf-flank {
         display: flex;
+      }
+    }
+
+    .shelf-grid {
+      display: grid;
+      flex: 1;
+      min-width: 0;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.35rem;
+      align-items: end;
+    }
+
+    @media (min-width: 640px) {
+      .shelf-grid {
+        grid-template-columns: repeat(10, minmax(0, 1fr));
+        gap: 0.4rem;
+      }
+    }
+
+    @media (min-width: 768px) {
+      .shelf-grid {
+        grid-template-columns: repeat(13, minmax(0, 1fr));
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .shelf-grid {
+        grid-template-columns: repeat(25, minmax(0, 1fr));
+        gap: 0.35rem;
       }
     }
 
@@ -196,7 +226,6 @@
       box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.12);
     }
 
-    /* Sellos de lacre dentro de cada ficha */
     .wax-seal {
       position: relative;
       display: inline-flex;
@@ -228,6 +257,16 @@
       color: #faeed0;
     }
 
+    .safe-fab {
+      right: max(1.25rem, env(safe-area-inset-right));
+      bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+
+    .safe-toast {
+      left: max(1.25rem, env(safe-area-inset-left));
+      bottom: max(1.25rem, env(safe-area-inset-bottom));
+    }
+
     .read-only-mode input:not([type="checkbox"]):not([type="radio"]),
     .read-only-mode textarea,
     .read-only-mode select {
@@ -251,10 +290,10 @@
 <body lang="es" spellcheck="true" class="antialiased selection:bg-[#8b1e2d] selection:text-white">
 
   <header class="sticky top-0 z-30 border-b border-[#c9a24d]/25 bg-[#0d0a0e]/95 backdrop-blur-md">
-    <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6">
+    <div class="mx-auto max-w-7xl px-3.5 py-3.5 sm:px-6 sm:py-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="font-gothic text-xl tracking-wide text-[#e2c47d] sm:text-2xl">
+        <div class="min-w-0">
+          <h1 class="font-gothic text-lg tracking-wide text-[#e2c47d] sm:text-2xl">
             Biblioteca Nocturna · Dashboard
           </h1>
           <p class="text-xs text-[#b3a79f]">
@@ -262,19 +301,19 @@
           </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
           <button id="btnToggleView" type="button"
-            class="rounded-xl border border-[#c9a24d]/45 bg-[#1b1420] px-3.5 py-2 text-xs font-medium text-[#e2c47d] transition hover:border-[#e2c47d]">
+            class="rounded-xl border border-[#c9a24d]/45 bg-[#1b1420] px-3 py-2 text-xs font-medium text-[#e2c47d] transition hover:border-[#e2c47d] sm:px-3.5">
             Vista: Lomo gótico
           </button>
           <button id="btnAddBook" type="button"
-            class="rounded-xl bg-gradient-to-r from-[#8b1e2d] to-[#681421] px-4 py-2 text-xs font-semibold text-white shadow-md transition hover:brightness-110">
+            class="rounded-xl bg-gradient-to-r from-[#8b1e2d] to-[#681421] px-3.5 py-2 text-xs font-semibold text-white shadow-md transition hover:brightness-110 sm:px-4">
             + Añadir libro
           </button>
         </div>
       </div>
 
-      <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
+      <div class="mt-3.5 grid grid-cols-2 gap-2.5 sm:mt-4 sm:grid-cols-5 sm:gap-3">
         <div class="col-span-2 rounded-xl border border-[#c9a24d]/25 bg-[#161018] p-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="uppercase tracking-wider text-[#c9a24d]">Progreso hacia meta</span>
@@ -306,13 +345,12 @@
           </div>
         </div>
 
-        <div class="rounded-xl border border-[#c9a24d]/25 bg-[#161018] p-3">
+        <div class="col-span-2 rounded-xl border border-[#c9a24d]/25 bg-[#161018] p-3 sm:col-span-1">
           <div class="text-[11px] uppercase tracking-wider text-[#b3a79f]">Páginas leídas</div>
           <div id="statPagesRead" class="mt-1 font-gothic text-xl text-[#f1e9dc]">0</div>
         </div>
       </div>
 
-      <!-- Reliquias desbloqueadas (solo las activas, sin contador) -->
       <div id="globalRelicsBar" class="mt-3 hidden flex-wrap items-center justify-between gap-2 rounded-xl border border-[#c9a24d]/20 bg-[#120c14] px-3 py-2 text-xs">
         <div class="flex flex-wrap items-center gap-2">
           <span class="font-gothic text-[11px] uppercase tracking-wider text-[#e2c47d]">Reliquias:</span>
@@ -321,13 +359,13 @@
         <span id="streakLabel" class="text-[11px] text-[#b3a79f]"></span>
       </div>
 
-      <div class="mt-4 flex flex-col gap-3 md:flex-row md:items-center">
+      <div class="mt-3.5 flex flex-col gap-2.5 md:mt-4 md:flex-row md:items-center md:gap-3">
         <div class="relative flex-1">
           <input id="searchInput" type="search" lang="es" spellcheck="true"
             placeholder="Buscar por título, subtítulo, autor, etiqueta o número..."
             class="w-full rounded-xl border border-[#c9a24d]/30 bg-[#161018] px-4 py-2.5 text-sm text-[#f1e9dc] placeholder-[#8d8079] focus:border-[#c9a24d] focus:outline-none" />
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-3 md:flex md:flex-wrap">
           <select id="statusFilter"
             class="rounded-xl border border-[#c9a24d]/30 bg-[#161018] px-3 py-2.5 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none">
             <option value="all">Todos los estados</option>
@@ -351,7 +389,7 @@
     </div>
   </header>
 
-  <main class="mx-auto max-w-7xl px-4 py-6 pb-28 sm:px-6">
+  <main class="mx-auto max-w-7xl px-3.5 py-5 pb-28 sm:px-6 sm:py-6">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#b3a79f]">
       <div class="flex flex-wrap items-center gap-4">
         <span class="flex items-center gap-2">
@@ -367,7 +405,7 @@
       <span id="visibleCount">Mostrando 50 de 50 lomos</span>
     </div>
 
-    <section id="bookshelf" class="space-y-5 rounded-2xl border border-[#c9a24d]/35 bg-[#161018] p-4 shadow-2xl sm:p-6"></section>
+    <section id="bookshelf" class="space-y-4 rounded-2xl border border-[#c9a24d]/35 bg-[#161018] p-3 shadow-2xl sm:space-y-5 sm:p-6"></section>
 
     <div class="mt-4 flex items-center justify-center" aria-hidden="true">
       <svg class="ornament-svg h-6 w-44" viewBox="0 0 180 28">
@@ -380,8 +418,8 @@
     </div>
   </main>
 
-  <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2">
-    <div id="toolsPopover" class="hidden w-72 rounded-2xl border border-[#c9a24d]/45 bg-[#1c1421]/98 p-4 shadow-2xl backdrop-blur-md">
+  <div class="safe-fab fixed z-40 flex flex-col items-end gap-2">
+    <div id="toolsPopover" class="hidden w-[min(18rem,calc(100vw-2.5rem))] rounded-2xl border border-[#c9a24d]/45 bg-[#1c1421]/98 p-4 shadow-2xl backdrop-blur-md">
       <div class="flex items-center justify-between border-b border-[#c9a24d]/20 pb-2">
         <span class="font-gothic text-xs uppercase tracking-wider text-[#e2c47d]">Herramientas</span>
         <button id="btnCloseTools" type="button" class="text-xs text-[#b3a79f] hover:text-white">✕</button>
@@ -397,6 +435,11 @@
           <span class="block text-[10px] text-[#b3a79f]">Punto único de restauración</span>
           <input id="inputImportJson" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
         </label>
+        <button id="btnOpenRelicsGuide" type="button"
+          class="w-full rounded-xl border border-[#c9a24d]/40 bg-[#221728] px-3 py-2.5 text-left text-xs font-medium text-[#e2c47d] transition hover:border-[#e2c47d]">
+          Reliquias y logros
+          <span class="block text-[10px] text-[#b3a79f]">Descripción y cómo conseguir cada uno</span>
+        </button>
         <button id="btnToolsToggleView" type="button"
           class="w-full rounded-xl border border-[#c9a24d]/30 bg-[#150f18] px-3 py-2 text-left text-xs text-[#e2c47d] transition hover:border-[#e2c47d]">
           Alternar vista: Lomo gótico / Portada
@@ -413,15 +456,107 @@
     </button>
   </div>
 
-  <div id="toast" class="pointer-events-none fixed bottom-5 left-5 z-50 translate-y-4 rounded-xl border border-[#c9a24d]/50 bg-[#211827] px-4 py-2.5 text-sm text-[#f1e9dc] opacity-0 shadow-2xl transition duration-200"></div>
+  <div id="toast" class="safe-toast pointer-events-none fixed z-50 max-w-[calc(100vw-6rem)] translate-y-4 rounded-xl border border-[#c9a24d]/50 bg-[#211827] px-4 py-2.5 text-sm text-[#f1e9dc] opacity-0 shadow-2xl transition duration-200"></div>
+
+  <!-- Modal Doble Verificación: Restablecer estantería vacía -->
+  <div id="resetBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div role="dialog" aria-modal="true" aria-labelledby="resetTitle"
+      class="w-full max-w-md rounded-2xl border border-[#8b1e2d]/70 bg-[#161018] p-5 shadow-2xl sm:p-6">
+      <div class="flex items-center justify-between border-b border-[#c9a24d]/20 pb-3">
+        <h2 id="resetTitle" class="font-gothic text-lg text-[#f5d2d9]">Restablecer estantería vacía</h2>
+        <button id="btnCloseResetModal" type="button" class="text-xs text-[#b3a79f] hover:text-white">✕</button>
+      </div>
+
+      <div id="resetStep1" class="mt-4 space-y-3 text-sm text-[#e6ddd0]">
+        <p class="rounded-xl border border-[#8b1e2d]/45 bg-[#291319] p-3 text-xs leading-relaxed text-[#ffd6de]">
+          Si le das a este botón se borrará toda la estantería completa, sus fichas, notas, portadas y etiquetas guardadas en este navegador. Respalda primero antes de borrarla.
+        </p>
+        <p class="text-xs text-[#b3a79f]">¿Quieres continuar con el borrado?</p>
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
+          <button id="btnResetBackupFirst" type="button"
+            class="rounded-xl border border-[#c9a24d]/50 bg-[#251b2b] px-3.5 py-2 text-xs font-medium text-[#e2c47d] hover:border-[#e2c47d]">
+            Respaldar primero
+          </button>
+          <button id="btnResetCancel1" type="button"
+            class="rounded-xl border border-[#c9a24d]/25 bg-[#150f18] px-3.5 py-2 text-xs text-[#b3a79f] hover:text-white">
+            No, cancelar
+          </button>
+          <button id="btnResetNext" type="button"
+            class="rounded-xl bg-[#8b1e2d] px-3.5 py-2 text-xs font-semibold text-white hover:brightness-110">
+            Sí, continuar
+          </button>
+        </div>
+      </div>
+
+      <div id="resetStep2" class="mt-4 hidden space-y-3 text-sm text-[#e6ddd0]">
+        <p class="rounded-xl border border-[#e8a84c]/50 bg-[#32171e] p-3 text-xs leading-relaxed text-[#fff0d8]">
+          Segunda confirmación: esta acción no se puede deshacer desde la web. ¿Confirmas que ya hiciste tu respaldo y quieres vaciar toda la estantería?
+        </p>
+        <div class="flex flex-wrap justify-end gap-2 pt-2">
+          <button id="btnResetCancel2" type="button"
+            class="rounded-xl border border-[#c9a24d]/30 bg-[#1f1724] px-4 py-2 text-xs text-[#f1e9dc] hover:border-[#e2c47d]">
+            No, mantener biblioteca
+          </button>
+          <button id="btnResetConfirmFinal" type="button"
+            class="rounded-xl bg-gradient-to-r from-[#b4293d] to-[#681421] px-4 py-2 text-xs font-semibold text-white hover:brightness-110">
+            Sí, borrar todo ahora
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Guía de Reliquias y Logros -->
+  <div id="relicsGuideBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6">
+    <div role="dialog" aria-modal="true" aria-labelledby="relicsGuideTitle"
+      class="relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[#c9a24d]/45 bg-[#161018] p-5 shadow-2xl sm:p-6">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#c9a24d]/25 pb-3">
+        <h2 id="relicsGuideTitle" class="font-gothic text-lg text-[#e2c47d]">Reliquias y logros</h2>
+        <div class="flex items-center gap-2">
+          <button id="btnCopyRelicsGuide" type="button"
+            class="rounded-lg border border-[#c9a24d]/50 bg-[#251b2b] px-3 py-1.5 text-xs font-medium text-[#e2c47d] hover:border-[#e2c47d]">
+            Copiar nota
+          </button>
+          <button id="btnCloseRelicsGuide" type="button"
+            class="rounded-lg border border-[#c9a24d]/35 bg-[#1f1724] px-3 py-1.5 text-xs text-[#e2c47d] hover:bg-[#2c2133]">
+            Cerrar ✕
+          </button>
+        </div>
+      </div>
+      <pre id="relicsGuideText" class="mt-4 whitespace-pre-wrap rounded-xl border border-[#c9a24d]/20 bg-[#0d0a0e] p-4 font-mono text-xs leading-relaxed text-[#e6ddd0]">RELIQUIAS DE LA BIBLIOTECA NOCTURNA
+
+En la estantería (globales):
+- 500 páginas: suma al menos 500 páginas en libros marcados como Leídos.
+- 1.000 páginas: suma al menos 1.000 páginas en libros marcados como Leídos.
+- 2.500 páginas: suma al menos 2.500 páginas en libros marcados como Leídos.
+- 1 libro / mes: marca al menos 1 libro como Leído con fecha de finalización en un mismo mes.
+- 2 libros / mes: marca al menos 2 libros como Leídos con fecha de finalización en un mismo mes.
+- Relectura activa: marca al menos 1 relectura en la estantería.
+- Tomo 3×: anota 3 o más veces releído en un mismo libro.
+- Devoto 5×: suma 5 o más relecturas en total entre todos los libros.
+- Crítico nocturno: escribe opinión/reseña en al menos 5 libros.
+- Cronista de citas: guarda al menos 5 entre frase favorita y bloques de subrayado/cita en total.
+- Archivero: guarda al menos 10 bloques en total entre las fichas.
+- Coleccionista de sombras: ten al menos 5 géneros o etiquetas distintas guardadas.
+
+Dentro de cada ficha (sellos de lacre por libro):
+- Sello cumplido: el libro está marcado como Leídos.
+- Relectura: el libro está marcado como relectura o tiene 1 o más veces releído.
+- Racha 3×: el libro tiene 3 o más veces releído.
+- Tomo extenso: el libro tiene 500 o más páginas.
+- Reseña: el libro tiene texto en Opinión / Reseña.
+- Cazacitas: el libro tiene al menos 2 entre frase favorita y bloques de subrayado/cita.
+- Cuaderno denso: el libro tiene al menos 3 bloques guardados.</pre>
+    </div>
+  </div>
 
   <!-- Modal Ficha de Lectura -->
-  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6">
+  <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/80 p-2 backdrop-blur-sm sm:items-center sm:p-6">
     <div role="dialog" aria-modal="true" aria-labelledby="modalTitle"
-      class="relative max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#c9a24d]/45 bg-[#161018] p-5 shadow-2xl sm:p-7">
+      class="relative max-h-[94dvh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[#c9a24d]/45 bg-[#161018] p-4 shadow-2xl sm:max-h-[92vh] sm:p-7">
 
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#c9a24d]/25 pb-4">
-        <div>
+        <div class="min-w-0">
           <div class="flex flex-wrap items-center gap-2">
             <span id="modalSlotBadge" class="rounded-md border border-[#c9a24d]/40 bg-[#241b29] px-2.5 py-0.5 font-gothic text-xs text-[#e2c47d]">Lomo #1</span>
             <span id="modeBadge" class="rounded-md border border-[#c9a24d]/25 bg-[#1a131f] px-2 py-0.5 text-[11px] text-[#b3a79f]">Modo lectura</span>
@@ -1009,6 +1144,8 @@
 
         const perTier = 25;
         const tiers = Math.max(2, Math.ceil(books.length / perTier));
+        const isDesktop = window.innerWidth >= 1024;
+        const isTablet = window.innerWidth >= 640;
 
         for (let t = 0; t < tiers; t++) {
           const slice = books.slice(t * perTier, (t + 1) * perTier);
@@ -1026,13 +1163,14 @@
           leftFlank.innerHTML = renderFlankSvg(t % 2 === 0 ? 'rose' : 'hourglass');
 
           const row = document.createElement('div');
-          row.className = 'grid flex-1 grid-cols-5 gap-1.5 sm:grid-cols-13 md:grid-cols-[repeat(25,minmax(0,1fr))] items-end';
+          row.className = 'shelf-grid';
 
           for (const b of slice) {
             const isVisible = filtered.some((f) => f.slot === b.slot);
             const btn = document.createElement('button');
             btn.type = 'button';
-            const heightPx = 112 + ((b.slot * 7) % 24);
+            const baseHeight = isDesktop ? 112 : isTablet ? 104 : 96;
+            const heightPx = baseHeight + ((b.slot * 7) % 22);
             btn.style.height = `${heightPx}px`;
             btn.className = `spine-btn spine-${b.status || 'pending'} ${coverMode ? 'spine-cover-mode' : ''} ${!isVisible ? 'spine-filtered-out' : ''}`;
             const rereadTag = (Number(b.rereads) || 0) > 0 ? ` · ${b.rereads}× relectura` : '';
@@ -1463,7 +1601,7 @@
       $('btnOpenTools').addEventListener('click', () => $('toolsPopover').classList.toggle('hidden'));
       $('btnCloseTools').addEventListener('click', () => $('toolsPopover').classList.add('hidden'));
 
-      $('btnExportJson').addEventListener('click', () => {
+      const exportBackup = () => {
         const payload = JSON.stringify({ goalTarget, savedTags, books }, null, 2);
         const blob = new Blob([payload], { type: 'application/json' });
         const url = URL.createObjectURL(blob);
@@ -1473,7 +1611,9 @@
         a.click();
         URL.revokeObjectURL(url);
         toast('Respaldo descargado');
-      });
+      };
+
+      $('btnExportJson').addEventListener('click', exportBackup);
 
       $('inputImportJson').addEventListener('change', (e) => {
         const file = e.target.files?.[0];
@@ -1498,13 +1638,60 @@
         reader.readAsText(file);
       });
 
-      $('btnResetDemo').addEventListener('click', () => {
+      const openRelicsGuide = () => {
+        $('toolsPopover').classList.add('hidden');
+        $('relicsGuideBackdrop').classList.remove('hidden');
+        $('relicsGuideBackdrop').classList.add('flex');
+      };
+      const closeRelicsGuide = () => {
+        $('relicsGuideBackdrop').classList.add('hidden');
+        $('relicsGuideBackdrop').classList.remove('flex');
+      };
+      $('btnOpenRelicsGuide').addEventListener('click', openRelicsGuide);
+      $('btnCloseRelicsGuide').addEventListener('click', closeRelicsGuide);
+      $('btnCopyRelicsGuide').addEventListener('click', async () => {
+        const txt = $('relicsGuideText').textContent || '';
+        try {
+          await navigator.clipboard.writeText(txt);
+          toast('Nota de reliquias copiada');
+        } catch {
+          toast('No se pudo copiar automáticamente');
+        }
+      });
+
+      const openResetModal = () => {
+        $('toolsPopover').classList.add('hidden');
+        $('resetStep1').classList.remove('hidden');
+        $('resetStep2').classList.add('hidden');
+        $('resetBackdrop').classList.remove('hidden');
+        $('resetBackdrop').classList.add('flex');
+      };
+      const closeResetModal = () => {
+        $('resetBackdrop').classList.add('hidden');
+        $('resetBackdrop').classList.remove('flex');
+      };
+
+      $('btnResetDemo').addEventListener('click', openResetModal);
+      $('btnCloseResetModal').addEventListener('click', closeResetModal);
+      $('btnResetCancel1').addEventListener('click', closeResetModal);
+      $('btnResetCancel2').addEventListener('click', closeResetModal);
+      $('btnResetBackupFirst').addEventListener('click', () => {
+        exportBackup();
+      });
+      $('btnResetNext').addEventListener('click', () => {
+        $('resetStep1').classList.add('hidden');
+        $('resetStep2').classList.remove('hidden');
+      });
+      $('btnResetConfirmFinal').addEventListener('click', () => {
         books = Array.from({ length: INITIAL_SLOTS }, (_, i) => emptyBook(i + 1));
+        savedTags = [];
         saveState();
         renderShelf();
-        $('toolsPopover').classList.add('hidden');
+        closeResetModal();
         toast('Estantería restablecida');
       });
+
+      window.addEventListener('resize', renderShelf);
 
       loadState();
       renderShelf();
