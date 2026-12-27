@@ -222,7 +222,7 @@
       background: rgba(var(--accent-rgb), 0.62);
       border-radius: 999px;
       flex-shrink: 0;
-      z-index: 2;
+      z-index: 3;
     }
 
     .spine-pending {
@@ -253,18 +253,49 @@
       background-color: var(--bg-panel);
     }
 
+    .spine-progress-base {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .spine-progress-color {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      transition: clip-path 0.22s ease;
+    }
+
     .spine-cover-bg {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      z-index: 0;
+    }
+
+    .spine-cover-bg.is-gray {
+      filter: grayscale(1) brightness(0.48) contrast(0.92);
+    }
+
+    .spine-no-cover-base {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, #3c3840 0%, #1d1a20 100%);
+      filter: grayscale(1) brightness(0.62);
+    }
+
+    .spine-no-cover-color {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(180deg, var(--spine-read-top) 0%, var(--spine-read-mid) 62%, var(--spine-read-bot) 100%);
     }
 
     .spine-cover-scrim {
       position: relative;
-      z-index: 1;
+      z-index: 2;
       display: flex;
       height: 100%;
       width: 100%;
@@ -273,6 +304,53 @@
       justify-content: space-between;
       padding: 4px 2px;
       background: linear-gradient(180deg, rgba(13, 10, 14, 0.82) 0%, rgba(13, 10, 14, 0.22) 50%, rgba(13, 10, 14, 0.88) 100%);
+    }
+
+    .cover-stage {
+      position: relative;
+      display: flex;
+      aspect-ratio: 2 / 3;
+      width: 100%;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 0.75rem;
+      border: 1px dashed rgba(var(--accent-rgb), 0.5);
+      background-color: var(--bg-obsidian);
+    }
+
+    .cover-stage-base {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(1) brightness(0.45) contrast(0.92);
+    }
+
+    .cover-stage-color {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: clip-path 0.2s ease;
+    }
+
+    .cover-stage-badge {
+      position: relative;
+      z-index: 3;
+      margin-top: auto;
+      margin-bottom: 0.55rem;
+      border-radius: 999px;
+      border: 1px solid rgba(var(--accent-rgb), 0.55);
+      background: rgba(13, 10, 14, 0.84);
+      padding: 0.2rem 0.65rem;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--gold-soft);
+      backdrop-filter: blur(4px);
     }
 
     .ornament-svg {
@@ -288,12 +366,12 @@
       align-items: center;
       gap: 0.35rem;
       border-radius: 999px;
-      border: 1px solid rgba(var(--accent-rgb), 0.58);
-      background: linear-gradient(180deg, #2b121b 0%, #170d15 100%);
+      border: 1px solid rgba(var(--accent-rgb), 0.62);
+      background: radial-gradient(circle at 30% 20%, rgba(var(--glow-rgb), 0.72) 0%, rgba(var(--glow-rgb), 0.32) 55%, rgba(10, 7, 11, 0.94) 100%);
       padding: 0.2rem 0.6rem;
       font-size: 11px;
       color: var(--gold-soft);
-      box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.16), 0 0 0 1px rgba(var(--accent-rgb), 0.14);
     }
 
     .wax-seal {
@@ -526,7 +604,6 @@
 
   <div id="toast" class="safe-toast pointer-events-none fixed z-50 max-w-[calc(100vw-6rem)] translate-y-4 rounded-xl border border-[var(--gold)]/50 bg-[#211827] px-4 py-2.5 text-sm text-[var(--text-main)] opacity-0 shadow-2xl transition duration-200"></div>
 
-  <!-- Modal Confirmación: Vaciar ficha / Eliminar libro -->
   <div id="bookConfirmBackdrop" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
     <div role="dialog" aria-modal="true" aria-labelledby="bookConfirmTitle"
       class="w-full max-w-md rounded-2xl border border-[var(--crimson)]/70 bg-[var(--bg-panel)] p-5 shadow-2xl sm:p-6">
@@ -550,7 +627,6 @@
     </div>
   </div>
 
-  <!-- Modal Doble Verificación: Restablecer estantería vacía -->
   <div id="resetBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
     <div role="dialog" aria-modal="true" aria-labelledby="resetTitle"
       class="w-full max-w-md rounded-2xl border border-[var(--crimson)]/70 bg-[var(--bg-panel)] p-5 shadow-2xl sm:p-6">
@@ -598,7 +674,6 @@
     </div>
   </div>
 
-  <!-- Modal Guía de Reliquias y Logros -->
   <div id="relicsGuideBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-3 backdrop-blur-sm sm:p-6">
     <div role="dialog" aria-modal="true" aria-labelledby="relicsGuideTitle"
       class="relative max-h-[90dvh] w-full max-w-2xl overflow-y-auto rounded-2xl border border-[var(--gold)]/45 bg-[var(--bg-panel)] p-5 shadow-2xl sm:p-6">
@@ -642,7 +717,6 @@ Dentro de cada ficha (sellos de lacre por libro):
     </div>
   </div>
 
-  <!-- Modal Ficha de Lectura -->
   <div id="modalBackdrop" class="fixed inset-0 z-50 hidden items-end justify-center bg-black/80 p-2 backdrop-blur-sm sm:items-center sm:p-6">
     <div role="dialog" aria-modal="true" aria-labelledby="modalTitle"
       class="relative max-h-[94dvh] w-full max-w-4xl overflow-y-auto rounded-2xl border border-[var(--gold)]/45 bg-[var(--bg-panel)] p-4 shadow-2xl sm:max-h-[92vh] sm:p-7">
@@ -681,11 +755,13 @@ Dentro de cada ficha (sellos de lacre por libro):
         <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
           <div class="md:col-span-4">
             <label class="block text-xs uppercase tracking-wider text-[var(--gold)]">Portada local</label>
-            <div class="mt-2 flex aspect-[2/3] w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-[var(--gold)]/50 bg-[var(--bg-obsidian)]">
-              <img id="coverPreview" src="" alt="Vista previa de portada" class="hidden h-full w-full object-cover" />
-              <div id="coverPlaceholder" class="px-4 text-center text-xs text-[#9f938c]">
+            <div class="cover-stage mt-2">
+              <img id="coverBaseImg" src="" alt="" class="cover-stage-base hidden" />
+              <img id="coverPreview" src="" alt="Vista previa de portada" class="cover-stage-color hidden" />
+              <div id="coverPlaceholder" class="relative z-20 px-4 text-center text-xs text-[#9f938c]">
                 Sin portada cargada<br />JPG / PNG / WEBP
               </div>
+              <span id="coverProgressBadge" class="cover-stage-badge">0% leído</span>
             </div>
 
             <div class="edit-only-control mt-3 flex gap-2">
@@ -760,6 +836,24 @@ Dentro de cada ficha (sellos de lacre por libro):
                 <option value="reading">Leyendo</option>
                 <option value="read">Leídos</option>
               </select>
+            </div>
+
+            <div class="sm:col-span-2 rounded-xl border border-[var(--gold)]/25 bg-[#120d15] p-3.5">
+              <div class="flex items-center justify-between gap-3">
+                <label for="fProgressRange" class="text-xs uppercase tracking-wider text-[var(--gold)]">
+                  Porcentaje leído (Kindle)
+                </label>
+                <div class="flex items-center gap-1.5">
+                  <input id="fProgressNum" type="number" min="0" max="100" value="0"
+                    class="w-16 rounded-lg border border-[var(--gold)]/35 bg-[var(--bg-obsidian)] px-2 py-1 text-right text-sm text-[var(--gold-soft)] focus:border-[var(--gold)] focus:outline-none" />
+                  <span class="text-xs text-[var(--text-muted)]">%</span>
+                </div>
+              </div>
+              <input id="fProgressRange" type="range" min="0" max="100" value="0"
+                class="mt-2.5 h-2 w-full cursor-pointer accent-[var(--gold)]" />
+              <p id="progressHint" class="mt-1.5 text-[11px] text-[var(--text-muted)]">
+                Ajustable en estado Leyendo (Leídos = 100%, Por leer = 0%).
+              </p>
             </div>
 
             <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--gold)]/25 bg-[#120d15] px-3.5 py-2.5">
@@ -965,14 +1059,26 @@ Dentro de cada ficha (sellos de lacre por libro):
       let currentTheme = 'crimson';
       let activeSlot = null;
       let pendingBookAction = null;
+      let modalSnapshot = '';
       let isReadOnly = true;
       let draftCover = '';
+      let draftProgress = 0;
       let draftRating = 0;
       let draftThemes = {};
       let draftCustomTags = [];
       let draftBlocks = [];
 
       const $ = (id) => document.getElementById(id);
+
+      const clampProgress = (val) => Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+
+      const resolveProgressByStatus = (status, rawProgress) => {
+        if (status === 'read') return 100;
+        if (status === 'pending') return 0;
+        return clampProgress(rawProgress);
+      };
+
+      const insetFromBottom = (pct) => `inset(${100 - clampProgress(pct)}% 0 0 0)`;
 
       const toast = (msg) => {
         const el = $('toast');
@@ -1002,6 +1108,7 @@ Dentro de cada ficha (sellos de lacre por libro):
         customTags: [],
         pages: 0,
         status: 'pending',
+        progress: 0,
         isReread: false,
         rereads: 0,
         format: '',
@@ -1062,11 +1169,11 @@ Dentro de cada ficha (sellos de lacre por libro):
           const rawBooks = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
           if (Array.isArray(rawBooks) && rawBooks.length) {
             const count = Math.max(INITIAL_SLOTS, goalTarget, rawBooks.length);
-            books = Array.from({ length: count }, (_, i) => ({
-              ...emptyBook(i + 1),
-              ...(rawBooks[i] || {}),
-              slot: i + 1
-            }));
+            books = Array.from({ length: count }, (_, i) => {
+              const merged = { ...emptyBook(i + 1), ...(rawBooks[i] || {}), slot: i + 1 };
+              merged.progress = resolveProgressByStatus(merged.status, merged.progress);
+              return merged;
+            });
           } else {
             books = Array.from({ length: INITIAL_SLOTS }, (_, i) => emptyBook(i + 1));
           }
@@ -1085,6 +1192,104 @@ Dentro de cada ficha (sellos de lacre por libro):
         localStorage.setItem(VIEW_KEY, coverMode ? 'cover' : 'spine');
         localStorage.setItem(THEME_KEY, currentTheme);
       };
+
+      const compressCoverFile = (file, maxWidth = 600, maxHeight = 900, quality = 0.78) =>
+        new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('read_error'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('img_error'));
+            img.onload = () => {
+              let { width, height } = img;
+              const ratio = Math.min(maxWidth / width, maxHeight / height, 1);
+              width = Math.max(1, Math.round(width * ratio));
+              height = Math.max(1, Math.round(height * ratio));
+
+              const canvas = document.createElement('canvas');
+              canvas.width = width;
+              canvas.height = height;
+              const ctx = canvas.getContext('2d');
+              if (!ctx) {
+                resolve(String(reader.result || ''));
+                return;
+              }
+              ctx.fillStyle = '#0d0a0e';
+              ctx.fillRect(0, 0, width, height);
+              ctx.drawImage(img, 0, 0, width, height);
+              resolve(canvas.toDataURL('image/jpeg', quality));
+            };
+            img.src = String(reader.result || '');
+          };
+          reader.readAsDataURL(file);
+        });
+
+      const syncModalProgressControls = () => {
+        const status = $('fStatus').value;
+        draftProgress = resolveProgressByStatus(status, draftProgress);
+        const locked = status !== 'reading';
+
+        $('fProgressRange').value = String(draftProgress);
+        $('fProgressNum').value = String(draftProgress);
+        $('fProgressRange').disabled = locked || isReadOnly;
+        $('fProgressNum').disabled = locked || isReadOnly;
+        $('coverProgressBadge').textContent = `${draftProgress}% leído`;
+
+        if (status === 'read') {
+          $('progressHint').textContent = 'Marcado como Leído: 100% a color.';
+        } else if (status === 'pending') {
+          $('progressHint').textContent = 'Marcado como Por leer: 0% (gris).';
+        } else {
+          $('progressHint').textContent = 'Arrastra la barra o escribe el porcentaje exacto.';
+        }
+
+        const clip = insetFromBottom(draftProgress);
+        if (draftCover) {
+          $('coverBaseImg').src = draftCover;
+          $('coverBaseImg').classList.remove('hidden');
+          $('coverPreview').src = draftCover;
+          $('coverPreview').classList.remove('hidden');
+          $('coverPreview').style.clipPath = clip;
+          $('coverPlaceholder').classList.add('hidden');
+        } else {
+          $('coverBaseImg').src = '';
+          $('coverBaseImg').classList.add('hidden');
+          $('coverPreview').src = '';
+          $('coverPreview').classList.add('hidden');
+          $('coverPreview').style.clipPath = '';
+          $('coverPlaceholder').classList.remove('hidden');
+        }
+      };
+
+      const getModalSnapshot = () => JSON.stringify({
+        title: $('fTitle').value.trim(),
+        subtitle: $('fSubtitle').value.trim(),
+        author: $('fAuthor').value.trim(),
+        genre: $('fGenre').value.trim(),
+        customTags: normalizeTags(draftCustomTags),
+        pages: Number($('fPages').value) || 0,
+        status: $('fStatus').value,
+        progress: resolveProgressByStatus($('fStatus').value, draftProgress),
+        isReread: $('fIsReread').checked,
+        rereads: Number($('fRereads').value) || 0,
+        format: document.querySelector('input[name="fFormat"]:checked')?.value || '',
+        startDate: $('fStart').value,
+        endDate: $('fEnd').value,
+        rating: draftRating,
+        themes: draftThemes,
+        favChar: $('fFavChar').value.trim(),
+        leastChar: $('fLeastChar').value.trim(),
+        cried: $('fCried').value,
+        recommend: $('fRecommend').value,
+        quote: $('fQuote').value.trim(),
+        mood: $('fMood').value.trim(),
+        notes: $('fNotes').value.trim(),
+        opinion: $('fOpinion').value.trim(),
+        cover: draftCover,
+        blocks: draftBlocks
+      });
+
+      const hasUnsavedModalChanges = () => !isReadOnly && activeSlot != null && getModalSnapshot() !== modalSnapshot;
 
       const countBookQuotesAndHighlights = (b) => {
         const blocks = Array.isArray(b.blocks) ? b.blocks : [];
@@ -1280,6 +1485,9 @@ Dentro de cada ficha (sellos de lacre por libro):
 
           for (const b of slice) {
             const isVisible = filtered.some((f) => f.slot === b.slot);
+            const pct = resolveProgressByStatus(b.status, b.progress);
+            const clip = insetFromBottom(pct);
+
             const btn = document.createElement('button');
             btn.type = 'button';
             const baseHeight = isDesktop ? 112 : isTablet ? 104 : 96;
@@ -1287,15 +1495,37 @@ Dentro de cada ficha (sellos de lacre por libro):
             btn.style.height = `${heightPx}px`;
             btn.className = `spine-btn spine-${b.status || 'pending'} ${coverMode ? 'spine-cover-mode' : ''} ${!isVisible ? 'spine-filtered-out' : ''}`;
             const rereadTag = (Number(b.rereads) || 0) > 0 ? ` · ${b.rereads}× relectura` : '';
-            btn.title = b.title ? `#${b.slot} · ${b.title}${rereadTag}` : `Lomo #${b.slot} (vacío)`;
+            btn.title = b.title ? `#${b.slot} · ${b.title} (${pct}%)${rereadTag}` : `Lomo #${b.slot} (vacío · ${pct}%)`;
+
+            const baseLayer = document.createElement('div');
+            baseLayer.className = 'spine-progress-base';
+            const colorLayer = document.createElement('div');
+            colorLayer.className = 'spine-progress-color';
+            colorLayer.style.clipPath = clip;
 
             if (coverMode && b.cover) {
-              const img = document.createElement('img');
-              img.src = b.cover;
-              img.alt = b.title || `Portada ${b.slot}`;
-              img.className = 'spine-cover-bg';
-              btn.appendChild(img);
+              const baseImg = document.createElement('img');
+              baseImg.src = b.cover;
+              baseImg.alt = '';
+              baseImg.className = 'spine-cover-bg is-gray';
+              baseLayer.appendChild(baseImg);
+
+              const colorImg = document.createElement('img');
+              colorImg.src = b.cover;
+              colorImg.alt = b.title || `Portada ${b.slot}`;
+              colorImg.className = 'spine-cover-bg';
+              colorLayer.appendChild(colorImg);
+            } else {
+              const baseFill = document.createElement('div');
+              baseFill.className = 'spine-no-cover-base';
+              baseLayer.appendChild(baseFill);
+
+              const colorFill = document.createElement('div');
+              colorFill.className = 'spine-no-cover-color';
+              colorLayer.appendChild(colorFill);
             }
+
+            btn.append(baseLayer, colorLayer);
 
             const scrim = document.createElement('div');
             scrim.className = 'spine-cover-scrim';
@@ -1335,6 +1565,7 @@ Dentro de cada ficha (sellos de lacre por libro):
         form.classList.toggle('read-only-mode', readOnly);
         $('modeBadge').textContent = readOnly ? 'Modo lectura' : 'Modo edición';
         $('btnEditBook').classList.toggle('hidden', !readOnly);
+        syncModalProgressControls();
         renderTagsUI();
         renderBlocksUI();
         renderStarsUI();
@@ -1537,6 +1768,7 @@ Dentro de cada ficha (sellos de lacre por libro):
         activeSlot = slot;
         const b = books[slot - 1] || emptyBook(slot);
         draftCover = b.cover || '';
+        draftProgress = resolveProgressByStatus(b.status, b.progress);
         draftRating = Number(b.rating || 0);
         draftThemes = { ...Object.fromEntries(THEMES.map((t) => [t, 0])), ...(b.themes || {}) };
         draftCustomTags = normalizeTags(b.customTags || []);
@@ -1574,38 +1806,42 @@ Dentro de cada ficha (sellos de lacre por libro):
         $('fNotes').value = b.notes || '';
         $('fOpinion').value = b.opinion || '';
 
-        if (draftCover) {
-          $('coverPreview').src = draftCover;
-          $('coverPreview').classList.remove('hidden');
-          $('coverPlaceholder').classList.add('hidden');
-        } else {
-          $('coverPreview').src = '';
-          $('coverPreview').classList.add('hidden');
-          $('coverPlaceholder').classList.remove('hidden');
-        }
-
+        $('coverInput').value = '';
         $('btnDeleteBook').classList.toggle('hidden', !hasBookContent(b));
         calcDays();
         setReadOnlyMode(startReadOnly);
+        modalSnapshot = getModalSnapshot();
 
         $('modalBackdrop').classList.remove('hidden');
         $('modalBackdrop').classList.add('flex');
       };
 
-      const closeModal = () => {
+      const closeModal = (force = false) => {
+        if (!force && hasUnsavedModalChanges()) {
+          openBookConfirm('close_dirty');
+          return;
+        }
         $('modalBackdrop').classList.add('hidden');
         $('modalBackdrop').classList.remove('flex');
         activeSlot = null;
+        modalSnapshot = '';
       };
 
       const openBookConfirm = (action) => {
         if (activeSlot == null) return;
         pendingBookAction = action;
         const isDelete = action === 'delete';
-        $('bookConfirmTitle').textContent = isDelete ? 'Eliminar libro' : 'Vaciar ficha';
+        const isCloseDirty = action === 'close_dirty';
+        $('bookConfirmTitle').textContent = isDelete
+          ? 'Eliminar libro'
+          : isCloseDirty
+            ? 'Cambios sin guardar'
+            : 'Vaciar ficha';
         $('bookConfirmMessage').textContent = isDelete
           ? '¿Estás seguro de que quieres eliminar el libro? Se perderá toda la información guardada en esta ficha.'
-          : '¿Estás seguro de que quieres vaciar la ficha? Se borrará toda la información guardada en este libro.';
+          : isCloseDirty
+            ? 'Tienes cambios sin guardar en esta ficha. ¿Quieres cerrar y descartarlos?'
+            : '¿Estás seguro de que quieres vaciar la ficha? Se borrará toda la información guardada en este libro.';
         $('bookConfirmBackdrop').classList.remove('hidden');
         $('bookConfirmBackdrop').classList.add('flex');
       };
@@ -1616,11 +1852,32 @@ Dentro de cada ficha (sellos de lacre por libro):
         $('bookConfirmBackdrop').classList.remove('flex');
       };
 
-      $('btnEditBook').addEventListener('click', () => setReadOnlyMode(false));
-      $('btnCloseModal').addEventListener('click', closeModal);
-      $('btnCancelModal').addEventListener('click', closeModal);
+      $('btnEditBook').addEventListener('click', () => {
+        setReadOnlyMode(false);
+        modalSnapshot = getModalSnapshot();
+      });
+      $('btnCloseModal').addEventListener('click', () => closeModal(false));
+      $('btnCancelModal').addEventListener('click', () => closeModal(false));
       $('fStart').addEventListener('change', calcDays);
       $('fEnd').addEventListener('change', calcDays);
+
+      $('fStatus').addEventListener('change', (e) => {
+        if (e.target.value === 'read') draftProgress = 100;
+        else if (e.target.value === 'pending') draftProgress = 0;
+        syncModalProgressControls();
+      });
+
+      $('fProgressRange').addEventListener('input', (e) => {
+        if ($('fStatus').value !== 'reading' || isReadOnly) return;
+        draftProgress = clampProgress(e.target.value);
+        syncModalProgressControls();
+      });
+
+      $('fProgressNum').addEventListener('input', (e) => {
+        if ($('fStatus').value !== 'reading' || isReadOnly) return;
+        draftProgress = clampProgress(e.target.value);
+        syncModalProgressControls();
+      });
 
       $('fIsReread').addEventListener('change', (e) => {
         const cur = Number($('fRereads').value) || 0;
@@ -1646,25 +1903,22 @@ Dentro de cada ficha (sellos de lacre por libro):
         renderBlocksUI();
       });
 
-      $('coverInput').addEventListener('change', (e) => {
+      $('coverInput').addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          draftCover = String(reader.result || '');
-          $('coverPreview').src = draftCover;
-          $('coverPreview').classList.remove('hidden');
-          $('coverPlaceholder').classList.add('hidden');
-        };
-        reader.readAsDataURL(file);
+        try {
+          draftCover = await compressCoverFile(file);
+          syncModalProgressControls();
+          toast('Portada comprimida y lista');
+        } catch {
+          toast('No se pudo procesar esa imagen');
+        }
       });
 
       $('btnRemoveCover').addEventListener('click', () => {
         draftCover = '';
         $('coverInput').value = '';
-        $('coverPreview').src = '';
-        $('coverPreview').classList.add('hidden');
-        $('coverPlaceholder').classList.remove('hidden');
+        syncModalProgressControls();
       });
 
       $('bookForm').addEventListener('submit', (e) => {
@@ -1677,6 +1931,8 @@ Dentro de cada ficha (sellos de lacre por libro):
           savedTags = normalizeTags([...savedTags, genreVal]);
         }
 
+        const statusVal = $('fStatus').value;
+        const progressVal = resolveProgressByStatus(statusVal, draftProgress);
         const rereadsVal = Math.max(0, Number($('fRereads').value) || 0);
         const isRereadVal = $('fIsReread').checked || rereadsVal > 0;
 
@@ -1688,7 +1944,8 @@ Dentro de cada ficha (sellos de lacre por libro):
           genre: genreVal,
           customTags: normalizeTags(draftCustomTags),
           pages: Math.max(0, Number($('fPages').value) || 0),
-          status: $('fStatus').value,
+          status: statusVal,
+          progress: progressVal,
           isReread: isRereadVal,
           rereads: isRereadVal ? Math.max(1, rereadsVal) : 0,
           format: fmt,
@@ -1710,7 +1967,7 @@ Dentro de cada ficha (sellos de lacre por libro):
 
         saveState();
         renderShelf();
-        closeModal();
+        closeModal(true);
         toast('Ficha guardada');
       });
 
@@ -1720,12 +1977,17 @@ Dentro de cada ficha (sellos de lacre por libro):
       $('btnBookConfirmNo').addEventListener('click', closeBookConfirm);
       $('btnBookConfirmYes').addEventListener('click', () => {
         if (activeSlot == null || !pendingBookAction) return;
-        const isDelete = pendingBookAction === 'delete';
+        const action = pendingBookAction;
+        closeBookConfirm();
+        if (action === 'close_dirty') {
+          closeModal(true);
+          return;
+        }
+        const isDelete = action === 'delete';
         books[activeSlot - 1] = emptyBook(activeSlot);
         saveState();
         renderShelf();
-        closeBookConfirm();
-        closeModal();
+        closeModal(true);
         toast(isDelete ? 'Libro eliminado' : 'Ficha vaciada');
       });
 
@@ -1786,7 +2048,11 @@ Dentro de cada ficha (sellos de lacre por libro):
             const parsed = JSON.parse(String(reader.result || '{}'));
             if (Array.isArray(parsed.books)) {
               deletedTags = new Set();
-              books = parsed.books.map((b, i) => ({ ...emptyBook(i + 1), ...b, slot: i + 1 }));
+              books = parsed.books.map((b, i) => {
+                const merged = { ...emptyBook(i + 1), ...b, slot: i + 1 };
+                merged.progress = resolveProgressByStatus(merged.status, merged.progress);
+                return merged;
+              });
               goalTarget = Number(parsed.goalTarget) || Math.max(INITIAL_SLOTS, books.length);
               savedTags = normalizeTags(parsed.savedTags || []);
               $('goalInput').value = goalTarget;
