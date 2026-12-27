@@ -32,25 +32,46 @@
       --spine-read-bot: #2e0910;
     }
 
-    body[data-theme="emerald"] {
-      --bg-obsidian: #080d0b;
-      --bg-panel: #101916;
-      --bg-card: #16221d;
-      --gold: #9ab89c;
-      --gold-soft: #c7dec8;
-      --crimson: #1f5c49;
-      --crimson-bright: #2d7d64;
-      --amber: #9c6221;
-      --amber-bright: #e0ad58;
-      --text-main: #e6efe9;
-      --text-muted: #9eb0a6;
-      --glow-rgb: 31, 92, 73;
-      --accent-rgb: 154, 184, 156;
-      --plank-top: #263d34;
-      --plank-mid: #121f1a;
-      --spine-read-top: #1f5c49;
-      --spine-read-mid: #143d30;
-      --spine-read-bot: #0b241c;
+    body[data-theme="rose"] {
+      --bg-obsidian: #0e080c;
+      --bg-panel: #191017;
+      --bg-card: #241621;
+      --gold: #cfa0b4;
+      --gold-soft: #ebd0db;
+      --crimson: #7d2449;
+      --crimson-bright: #a63464;
+      --amber: #a65a17;
+      --amber-bright: #e8a84c;
+      --text-main: #f5ebf0;
+      --text-muted: #baa6b0;
+      --glow-rgb: 125, 36, 73;
+      --accent-rgb: 207, 160, 180;
+      --plank-top: #402636;
+      --plank-mid: #20121b;
+      --spine-read-top: #7d2449;
+      --spine-read-mid: #52162f;
+      --spine-read-bot: #2c0a18;
+    }
+
+    body[data-theme="blue"] {
+      --bg-obsidian: #070b12;
+      --bg-panel: #0f1622;
+      --bg-card: #152033;
+      --gold: #9ab6d9;
+      --gold-soft: #c9dcf2;
+      --crimson: #1f4f7d;
+      --crimson-bright: #2e6fa8;
+      --amber: #a65a17;
+      --amber-bright: #e8a84c;
+      --text-main: #e7eef7;
+      --text-muted: #9eb0c7;
+      --glow-rgb: 31, 79, 125;
+      --accent-rgb: 154, 182, 217;
+      --plank-top: #22354f;
+      --plank-mid: #101a29;
+      --spine-read-top: #1f4f7d;
+      --spine-read-mid: #143554;
+      --spine-read-bot: #0a1c2e;
     }
 
     body[data-theme="crypt"] {
@@ -505,6 +526,30 @@
 
   <div id="toast" class="safe-toast pointer-events-none fixed z-50 max-w-[calc(100vw-6rem)] translate-y-4 rounded-xl border border-[var(--gold)]/50 bg-[#211827] px-4 py-2.5 text-sm text-[var(--text-main)] opacity-0 shadow-2xl transition duration-200"></div>
 
+  <!-- Modal Confirmación: Vaciar ficha / Eliminar libro -->
+  <div id="bookConfirmBackdrop" class="fixed inset-0 z-[60] hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+    <div role="dialog" aria-modal="true" aria-labelledby="bookConfirmTitle"
+      class="w-full max-w-md rounded-2xl border border-[var(--crimson)]/70 bg-[var(--bg-panel)] p-5 shadow-2xl sm:p-6">
+      <div class="flex items-center justify-between border-b border-[var(--gold)]/20 pb-3">
+        <h2 id="bookConfirmTitle" class="font-gothic text-lg text-[#f5d2d9]">Confirmar acción</h2>
+        <button id="btnCloseBookConfirm" type="button" class="text-xs text-[var(--text-muted)] hover:text-white">✕</button>
+      </div>
+      <p id="bookConfirmMessage" class="mt-4 rounded-xl border border-[var(--crimson)]/45 bg-[#291319] p-3 text-xs leading-relaxed text-[#ffd6de]">
+        ¿Estás seguro?
+      </p>
+      <div class="mt-4 flex flex-wrap justify-end gap-2">
+        <button id="btnBookConfirmNo" type="button"
+          class="rounded-xl border border-[var(--gold)]/30 bg-[#1f1724] px-4 py-2 text-xs text-[var(--text-main)] hover:border-[var(--gold-soft)]">
+          No
+        </button>
+        <button id="btnBookConfirmYes" type="button"
+          class="rounded-xl bg-gradient-to-r from-[var(--crimson-bright)] to-[#681421] px-4 py-2 text-xs font-semibold text-white hover:brightness-110">
+          Sí
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal Doble Verificación: Restablecer estantería vacía -->
   <div id="resetBackdrop" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
     <div role="dialog" aria-modal="true" aria-labelledby="resetTitle"
@@ -577,7 +622,7 @@ En la estantería (globales):
 - 1.000 páginas: suma al menos 1.000 páginas en libros marcados como Leídos.
 - 2.500 páginas: suma al menos 2.500 páginas en libros marcados como Leídos.
 - 1 libro / mes: marca al menos 1 libro como Leído con fecha de finalización en un mismo mes.
-- 2 libros / mes: marca al menos 2 libros como Leídos con fecha de finalización en un mismo mes.
+- 2 libros / mes: marca al menos 2 libros como Leído con fecha de finalización en un mismo mes.
 - Relectura activa: marca al menos 1 relectura en la estantería.
 - Tomo 3×: anota 3 o más veces releído en un mismo libro.
 - Devoto 5×: suma 5 o más relecturas en total entre todos los libros.
@@ -883,7 +928,8 @@ Dentro de cada ficha (sellos de lacre por libro):
       const THEMES = ['Romance', 'Plot', 'Miedo', 'Thriller', 'Humor', 'Spicy'];
       const GOTHIC_THEMES = [
         { id: 'crimson', label: 'Carmesí' },
-        { id: 'emerald', label: 'Esmeralda' },
+        { id: 'rose', label: 'Rosa gótico' },
+        { id: 'blue', label: 'Azul nocturno' },
         { id: 'crypt', label: 'Cripta' }
       ];
       const BLOCK_LABELS = {
@@ -917,6 +963,7 @@ Dentro de cada ficha (sellos de lacre por libro):
       let coverMode = false;
       let currentTheme = 'crimson';
       let activeSlot = null;
+      let pendingBookAction = null;
       let isReadOnly = true;
       let draftCover = '';
       let draftRating = 0;
@@ -1512,6 +1559,24 @@ Dentro de cada ficha (sellos de lacre por libro):
         activeSlot = null;
       };
 
+      const openBookConfirm = (action) => {
+        if (activeSlot == null) return;
+        pendingBookAction = action;
+        const isDelete = action === 'delete';
+        $('bookConfirmTitle').textContent = isDelete ? 'Eliminar libro' : 'Vaciar ficha';
+        $('bookConfirmMessage').textContent = isDelete
+          ? '¿Estás seguro de que quieres eliminar el libro? Se perderá toda la información guardada en esta ficha.'
+          : '¿Estás seguro de que quieres vaciar la ficha? Se borrará toda la información guardada en este libro.';
+        $('bookConfirmBackdrop').classList.remove('hidden');
+        $('bookConfirmBackdrop').classList.add('flex');
+      };
+
+      const closeBookConfirm = () => {
+        pendingBookAction = null;
+        $('bookConfirmBackdrop').classList.add('hidden');
+        $('bookConfirmBackdrop').classList.remove('flex');
+      };
+
       $('btnEditBook').addEventListener('click', () => setReadOnlyMode(false));
       $('btnCloseModal').addEventListener('click', closeModal);
       $('btnCancelModal').addEventListener('click', closeModal);
@@ -1607,22 +1672,19 @@ Dentro de cada ficha (sellos de lacre por libro):
         toast('Ficha guardada');
       });
 
-      $('btnClearBook').addEventListener('click', () => {
-        if (activeSlot == null) return;
+      $('btnClearBook').addEventListener('click', () => openBookConfirm('clear'));
+      $('btnDeleteBook').addEventListener('click', () => openBookConfirm('delete'));
+      $('btnCloseBookConfirm').addEventListener('click', closeBookConfirm);
+      $('btnBookConfirmNo').addEventListener('click', closeBookConfirm);
+      $('btnBookConfirmYes').addEventListener('click', () => {
+        if (activeSlot == null || !pendingBookAction) return;
+        const isDelete = pendingBookAction === 'delete';
         books[activeSlot - 1] = emptyBook(activeSlot);
         saveState();
         renderShelf();
+        closeBookConfirm();
         closeModal();
-        toast('Ficha vaciada');
-      });
-
-      $('btnDeleteBook').addEventListener('click', () => {
-        if (activeSlot == null) return;
-        books[activeSlot - 1] = emptyBook(activeSlot);
-        saveState();
-        renderShelf();
-        closeModal();
-        toast('Libro eliminado');
+        toast(isDelete ? 'Libro eliminado' : 'Ficha vaciada');
       });
 
       $('btnCycleTheme').addEventListener('click', () => {
