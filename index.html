@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Biblioteca Nocturna · Dashboard</title>
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -17,6 +18,9 @@
       --gold-soft: #e2c47d;
       --crimson: #8b1e2d;
       --crimson-bright: #b4293d;
+      --amber: #a65a17;
+      --amber-bright: #e8a84c;
+      --pending-slate: #4a444d;
       --text-main: #f1e9dc;
       --text-muted: #b3a79f;
     }
@@ -35,7 +39,6 @@
       font-family: 'Cinzel', Georgia, serif;
     }
 
-    /* Baldas con volumen y ornamento sutil */
     .shelf-tier {
       position: relative;
       padding: 0.65rem 0.45rem 0;
@@ -62,7 +65,6 @@
       background: rgba(201, 162, 77, 0.25);
     }
 
-    /* Lomos góticos con profundidad */
     .spine-btn {
       position: relative;
       display: flex;
@@ -100,20 +102,20 @@
     }
 
     .spine-pending {
-      background: linear-gradient(180deg, #1e1522 0%, #120c14 100%);
-      border-color: rgba(201, 162, 77, 0.48);
-      color: #d6c8b6;
+      background: linear-gradient(180deg, #322d36 0%, #1c191f 100%);
+      border-color: rgba(154, 146, 158, 0.55);
+      color: #d6d0d9;
     }
 
     .spine-reading {
-      background: linear-gradient(180deg, #6b1727 0%, #310b14 100%);
-      border-color: #e6a95c;
-      box-shadow: 0 0 16px rgba(180, 41, 61, 0.52), inset 0 0 8px rgba(201, 162, 77, 0.35);
-      color: #fff3e2;
+      background: linear-gradient(180deg, #9a4f13 0%, #4d2509 100%);
+      border-color: #f0b65c;
+      box-shadow: 0 0 15px rgba(217, 138, 43, 0.45), inset 0 0 8px rgba(240, 182, 92, 0.25);
+      color: #fff4df;
     }
 
     .spine-read {
-      background: linear-gradient(180deg, #8b1e2d 0%, #5a1521 58%, #3c2018 100%);
+      background: linear-gradient(180deg, #8b1e2d 0%, #56111c 62%, #2e0910 100%);
       border-color: var(--gold-soft);
       color: #faeed8;
     }
@@ -157,15 +159,28 @@
       stroke-linejoin: round;
     }
 
+    .read-only-mode input:not([type="checkbox"]):not([type="radio"]),
+    .read-only-mode textarea,
+    .read-only-mode select {
+      background-color: #140f17 !important;
+      border-color: rgba(201, 162, 77, 0.16) !important;
+      color: #e6ddd0 !important;
+      pointer-events: none;
+    }
+
+    .read-only-mode input[type="checkbox"],
+    .read-only-mode .edit-only-control {
+      display: none !important;
+    }
+
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: #161018; }
     ::-webkit-scrollbar-thumb { background: #3f2a34; border-radius: 999px; }
     ::-webkit-scrollbar-thumb:hover { background: #c9a24d; }
   </style>
 </head>
-<body class="antialiased selection:bg-[#8b1e2d] selection:text-white">
+<body lang="es" spellcheck="true" class="antialiased selection:bg-[#8b1e2d] selection:text-white">
 
-  <!-- Cabecera limpia -->
   <header class="sticky top-0 z-30 border-b border-[#c9a24d]/25 bg-[#0d0a0e]/95 backdrop-blur-md">
     <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6">
       <div class="flex flex-wrap items-center justify-between gap-3">
@@ -190,13 +205,12 @@
         </div>
       </div>
 
-      <!-- Estadísticas -->
       <div class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-5">
         <div class="col-span-2 rounded-xl border border-[#c9a24d]/25 bg-[#161018] p-3">
           <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
             <span class="uppercase tracking-wider text-[#c9a24d]">Progreso hacia meta</span>
             <div class="flex items-center gap-2">
-              <span id="progressLabel" class="font-semibold text-[#f1e9dc]">1 / 50 (2%)</span>
+              <span id="progressLabel" class="font-semibold text-[#f1e9dc]">0 / 50 (0%)</span>
               <label class="flex items-center gap-1 text-[11px] text-[#b3a79f]">
                 Meta:
                 <input id="goalInput" type="number" min="1" max="9999" value="50"
@@ -205,34 +219,43 @@
             </div>
           </div>
           <div class="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-[#0d0a0e] ring-1 ring-[#c9a24d]/25">
-            <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-[#8b1e2d] via-[#b4293d] to-[#c9a24d] transition-all duration-300" style="width: 2%"></div>
+            <div id="progressBar" class="h-full rounded-full bg-gradient-to-r from-[#8b1e2d] via-[#b4293d] to-[#c9a24d] transition-all duration-300" style="width: 0%"></div>
           </div>
         </div>
 
         <div class="rounded-xl border border-[#c9a24d]/25 bg-[#161018] p-3">
           <div class="text-[11px] uppercase tracking-wider text-[#b3a79f]">Leídos</div>
-          <div id="statRead" class="mt-1 font-gothic text-xl text-[#e2c47d]">1</div>
+          <div id="statRead" class="mt-1 font-gothic text-xl text-[#e2c47d]">0</div>
         </div>
 
         <div class="rounded-xl border border-[#c9a24d]/25 bg-[#161018] p-3">
           <div class="text-[11px] uppercase tracking-wider text-[#b3a79f]">Leyendo / Pendientes</div>
           <div class="mt-1 flex items-baseline gap-2">
-            <span id="statReading" class="font-gothic text-xl text-[#e06379]">0</span>
+            <span id="statReading" class="font-gothic text-xl text-[#e8a84c]">0</span>
             <span class="text-xs text-[#8d8079]">/</span>
-            <span id="statPending" class="font-gothic text-lg text-[#f1e9dc]">49</span>
+            <span id="statPending" class="font-gothic text-lg text-[#c5bec9]">50</span>
           </div>
         </div>
 
         <div class="rounded-xl border border-[#c9a24d]/25 bg-[#161018] p-3">
-          <div class="text-[11px] uppercase tracking-wider text-[#b3a79f]">Prom. páginas</div>
-          <div id="statAvgPages" class="mt-1 font-gothic text-xl text-[#f1e9dc]">0</div>
+          <div class="text-[11px] uppercase tracking-wider text-[#b3a79f]">Páginas leídas</div>
+          <div id="statPagesRead" class="mt-1 font-gothic text-xl text-[#f1e9dc]">0</div>
         </div>
       </div>
 
-      <!-- Búsqueda y filtros -->
+      <!-- Reliquias desbloqueadas (solo las activas, sin contador) -->
+      <div id="globalRelicsBar" class="mt-3 hidden flex-wrap items-center justify-between gap-2 rounded-xl border border-[#c9a24d]/20 bg-[#120c14] px-3 py-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-gothic text-[11px] uppercase tracking-wider text-[#e2c47d]">Reliquias:</span>
+          <div id="badgesList" class="flex flex-wrap gap-1.5"></div>
+        </div>
+        <span id="streakLabel" class="text-[11px] text-[#b3a79f]"></span>
+      </div>
+
       <div class="mt-4 flex flex-col gap-3 md:flex-row md:items-center">
         <div class="relative flex-1">
-          <input id="searchInput" type="search" placeholder="Buscar por título, subtítulo, autor, etiqueta o número..."
+          <input id="searchInput" type="search" lang="es" spellcheck="true"
+            placeholder="Buscar por título, subtítulo, autor, etiqueta o número..."
             class="w-full rounded-xl border border-[#c9a24d]/30 bg-[#161018] px-4 py-2.5 text-sm text-[#f1e9dc] placeholder-[#8d8079] focus:border-[#c9a24d] focus:outline-none" />
         </div>
         <div class="flex flex-wrap gap-2">
@@ -259,13 +282,18 @@
     </div>
   </header>
 
-  <!-- Estantería principal -->
   <main class="mx-auto max-w-7xl px-4 py-6 pb-28 sm:px-6">
     <div class="mb-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#b3a79f]">
       <div class="flex flex-wrap items-center gap-4">
-        <span class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded-sm border border-[#e2c47d] bg-[#8b1e2d]"></span> Leído</span>
-        <span class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded-sm border border-[#e6a95c] bg-[#6b1727]"></span> Leyendo</span>
-        <span class="flex items-center gap-2"><span class="inline-block h-3.5 w-3.5 rounded-sm border border-[#c9a24d]/50 bg-[#1e1522]"></span> Por leer</span>
+        <span class="flex items-center gap-2">
+          <span class="inline-block h-3.5 w-3.5 rounded-sm border border-[#e2c47d] bg-[#8b1e2d]"></span> Leídos
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="inline-block h-3.5 w-3.5 rounded-sm border border-[#f0b65c] bg-[#a65a17]"></span> Leyendo
+        </span>
+        <span class="flex items-center gap-2">
+          <span class="inline-block h-3.5 w-3.5 rounded-sm border border-[#9a929e]/70 bg-[#4a444d]"></span> Por leer
+        </span>
       </div>
       <span id="visibleCount">Mostrando 50 de 50 lomos</span>
     </div>
@@ -283,46 +311,39 @@
     </div>
   </main>
 
-  <!-- Botón inferior de herramientas (⚙️) -->
   <div class="fixed bottom-5 right-5 z-40 flex flex-col items-end gap-2">
     <div id="toolsPopover" class="hidden w-72 rounded-2xl border border-[#c9a24d]/45 bg-[#1c1421]/98 p-4 shadow-2xl backdrop-blur-md">
       <div class="flex items-center justify-between border-b border-[#c9a24d]/20 pb-2">
         <span class="font-gothic text-xs uppercase tracking-wider text-[#e2c47d]">Herramientas</span>
         <button id="btnCloseTools" type="button" class="text-xs text-[#b3a79f] hover:text-white">✕</button>
       </div>
-
       <div class="mt-3 space-y-2">
-        <button id="btnBundleBackup" type="button"
+        <button id="btnExportJson" type="button"
           class="w-full rounded-xl bg-gradient-to-r from-[#8b1e2d] to-[#681421] px-3 py-2.5 text-left text-xs font-semibold text-white transition hover:brightness-110">
-          Respaldo rápido (JSON + CSV)
-          <span class="block text-[10px] font-normal text-white/80">Descarga ambos archivos para iCloud Drive</span>
+          Respaldo rápido
+          <span class="block text-[10px] font-normal text-white/80">Descargar ambos archivos para guardar en nube</span>
         </button>
-
         <label class="block w-full cursor-pointer rounded-xl border border-[#c9a24d]/40 bg-[#251b2b] px-3 py-2.5 text-left text-xs font-medium text-[#f1e9dc] transition hover:border-[#e2c47d]">
-          Importar archivo (.json o .csv)
-          <span class="block text-[10px] text-[#b3a79f]">Selector único de restauración</span>
-          <input id="inputImportUnified" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
+          Importar archivo
+          <span class="block text-[10px] text-[#b3a79f]">Punto único de restauración</span>
+          <input id="inputImportJson" type="file" accept=".json,.csv,application/json,text/csv" class="hidden" />
         </label>
-
         <button id="btnToolsToggleView" type="button"
           class="w-full rounded-xl border border-[#c9a24d]/30 bg-[#150f18] px-3 py-2 text-left text-xs text-[#e2c47d] transition hover:border-[#e2c47d]">
           Alternar vista: Lomo gótico / Portada
         </button>
-
         <button id="btnResetDemo" type="button"
           class="w-full rounded-xl border border-[#8b1e2d]/55 bg-[#291319] px-3 py-2 text-left text-xs text-[#f5d2d9] transition hover:bg-[#3d1822]">
-          Restablecer ejemplo inicial
+          Restablecer estantería vacía
         </button>
       </div>
     </div>
-
     <button id="btnOpenTools" type="button" aria-label="Abrir herramientas"
       class="flex h-12 w-12 items-center justify-center rounded-full border border-[#c9a24d]/65 bg-[#1e1524] text-xl text-[#e2c47d] shadow-2xl transition hover:scale-105 hover:border-[#e2c47d]">
       ⚙️
     </button>
   </div>
 
-  <!-- Notificación toast -->
   <div id="toast" class="pointer-events-none fixed bottom-5 left-5 z-50 translate-y-4 rounded-xl border border-[#c9a24d]/50 bg-[#211827] px-4 py-2.5 text-sm text-[#f1e9dc] opacity-0 shadow-2xl transition duration-200"></div>
 
   <!-- Modal Ficha de Lectura -->
@@ -332,16 +353,25 @@
 
       <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[#c9a24d]/25 pb-4">
         <div>
-          <span id="modalSlotBadge" class="rounded-md border border-[#c9a24d]/40 bg-[#241b29] px-2.5 py-0.5 font-gothic text-xs text-[#e2c47d]">Lomo #1</span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span id="modalSlotBadge" class="rounded-md border border-[#c9a24d]/40 bg-[#241b29] px-2.5 py-0.5 font-gothic text-xs text-[#e2c47d]">Lomo #1</span>
+            <span id="modeBadge" class="rounded-md border border-[#c9a24d]/25 bg-[#1a131f] px-2 py-0.5 text-[11px] text-[#b3a79f]">Modo lectura</span>
+            <span id="rereadSeal" class="hidden rounded-md border border-[#e8a84c]/50 bg-[#3a220d] px-2 py-0.5 text-[11px] text-[#f4c678]">✦ Relectura</span>
+          </div>
           <h2 id="modalTitle" class="mt-1 font-gothic text-xl text-[#f1e9dc]">Ficha de Lectura</h2>
+          <div id="bookRelicsList" class="mt-2 flex flex-wrap gap-1.5"></div>
         </div>
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnEditBook" type="button"
+            class="rounded-lg border border-[#e2c47d]/60 bg-[#2b2016] px-3 py-1.5 text-xs font-semibold text-[#e2c47d] transition hover:bg-[#3d2d1d]">
+            Editar ficha
+          </button>
           <button id="btnDeleteBook" type="button"
-            class="hidden rounded-lg border border-[#8b1e2d]/70 bg-[#2d1218] px-3 py-1.5 text-xs font-medium text-[#ffc2ce] transition hover:bg-[#461822]">
+            class="edit-only-control hidden rounded-lg border border-[#8b1e2d]/70 bg-[#2d1218] px-3 py-1.5 text-xs font-medium text-[#ffc2ce] transition hover:bg-[#461822]">
             Eliminar libro
           </button>
           <button id="btnClearBook" type="button"
-            class="rounded-lg border border-[#8b1e2d]/60 bg-[#281318] px-3 py-1.5 text-xs font-medium text-[#f5d2d9] transition hover:bg-[#3d1922]">
+            class="edit-only-control rounded-lg border border-[#8b1e2d]/60 bg-[#281318] px-3 py-1.5 text-xs font-medium text-[#f5d2d9] transition hover:bg-[#3d1922]">
             Vaciar ficha
           </button>
           <button id="btnCloseModal" type="button"
@@ -353,33 +383,16 @@
 
       <form id="bookForm" class="mt-5 space-y-6">
         <div class="grid grid-cols-1 gap-6 md:grid-cols-12">
-          <!-- Portada y vista previa en lomo -->
           <div class="md:col-span-4">
             <label class="block text-xs uppercase tracking-wider text-[#c9a24d]">Portada local</label>
             <div class="mt-2 flex aspect-[2/3] w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed border-[#c9a24d]/50 bg-[#0d0a0e]">
               <img id="coverPreview" src="" alt="Vista previa de portada" class="hidden h-full w-full object-cover" />
               <div id="coverPlaceholder" class="px-4 text-center text-xs text-[#9f938c]">
-                Sin portada cargada<br />Sube captura o imagen JPG/PNG/WEBP
+                Sin portada cargada<br />JPG / PNG / WEBP
               </div>
             </div>
 
-            <div class="mt-3 rounded-xl border border-[#c9a24d]/25 bg-[#110c13] p-3">
-              <div class="text-[11px] uppercase tracking-wider text-[#b3a79f]">Vista previa en lomo</div>
-              <div class="mt-2 flex items-center gap-3">
-                <div id="spinePreview" class="spine-btn spine-pending spine-cover-mode h-24 w-9 flex-shrink-0">
-                  <img id="spinePreviewImg" src="" alt="" class="spine-cover-bg hidden" />
-                  <div class="spine-cover-scrim">
-                    <span id="spinePreviewNum" class="font-gothic text-[10px] font-semibold">1</span>
-                    <span class="text-[8px] opacity-80">LOMO</span>
-                  </div>
-                </div>
-                <p class="text-xs text-[#b3a79f]">
-                  Al activar <strong class="text-[#e2c47d]">Vista: Portada</strong>, este recorte se verá en la estantería.
-                </p>
-              </div>
-            </div>
-
-            <div class="mt-3 flex gap-2">
+            <div class="edit-only-control mt-3 flex gap-2">
               <label class="flex-1 cursor-pointer rounded-lg border border-[#c9a24d]/40 bg-[#1f1724] px-3 py-2 text-center text-xs font-medium text-[#f1e9dc] hover:border-[#e2c47d]">
                 Subir portada
                 <input id="coverInput" type="file" accept="image/*" class="hidden" />
@@ -391,39 +404,38 @@
             </div>
           </div>
 
-          <!-- Datos principales -->
           <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 md:col-span-8">
             <div class="sm:col-span-2">
               <label for="fTitle" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Título</label>
-              <input id="fTitle" type="text" placeholder="Ej. Drácula"
+              <input id="fTitle" type="text" lang="es" spellcheck="true" placeholder="Ej. Drácula"
                 class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
             </div>
 
             <div class="sm:col-span-2">
               <label for="fSubtitle" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Subtítulo</label>
-              <input id="fSubtitle" type="text" placeholder="Subtítulo, edición o ciclo (opcional)"
+              <input id="fSubtitle" type="text" lang="es" spellcheck="true" placeholder="Subtítulo, edición o ciclo (opcional)"
                 class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
             </div>
 
             <div>
               <label for="fAuthor" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Autor</label>
-              <input id="fAuthor" type="text" placeholder="Nombre del autor"
+              <input id="fAuthor" type="text" lang="es" spellcheck="true" placeholder="Nombre del autor"
                 class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
             </div>
 
             <div>
               <label for="fGenre" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Género principal</label>
-              <input id="fGenre" type="text" list="genreSuggestions" placeholder="Gótico, Thriller, Terror..."
+              <input id="fGenre" type="text" lang="es" spellcheck="true" list="genreSuggestions" placeholder="Gótico, Thriller, Terror..."
                 class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
               <datalist id="genreSuggestions"></datalist>
             </div>
 
             <div class="sm:col-span-2 rounded-xl border border-[#c9a24d]/20 bg-[#110c13] p-3">
               <label for="fCustomTagInput" class="block text-xs uppercase tracking-wider text-[#c9a24d]">
-                Géneros / etiquetas propias de este libro
+                Etiquetas del libro
               </label>
-              <div class="mt-2 flex gap-2">
-                <input id="fCustomTagInput" type="text" placeholder="Ej. Dark Academia, Vampiros, Relectura..."
+              <div class="edit-only-control mt-2 flex gap-2">
+                <input id="fCustomTagInput" type="text" lang="es" spellcheck="true" placeholder="Ej. Vampiros, Dark Academia..."
                   class="flex-1 rounded-lg border border-[#c9a24d]/30 bg-[#0d0a0e] px-3 py-1.5 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
                 <button id="btnAddCustomTag" type="button"
                   class="rounded-lg border border-[#c9a24d]/50 bg-[#261d2b] px-3 py-1.5 text-xs font-medium text-[#e2c47d] hover:border-[#e2c47d]">
@@ -431,6 +443,11 @@
                 </button>
               </div>
               <div id="customTagsList" class="mt-2.5 flex flex-wrap gap-1.5"></div>
+
+              <div class="edit-only-control mt-3 border-t border-[#c9a24d]/15 pt-2.5">
+                <div class="text-[11px] uppercase tracking-wider text-[#b3a79f]">Etiquetas guardadas (toca para añadir)</div>
+                <div id="savedTagsBank" class="mt-1.5 flex flex-wrap gap-1.5"></div>
+              </div>
             </div>
 
             <div>
@@ -445,8 +462,20 @@
                 class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none">
                 <option value="pending">Por leer</option>
                 <option value="reading">Leyendo</option>
-                <option value="read">Leído</option>
+                <option value="read">Leídos</option>
               </select>
+            </div>
+
+            <div class="sm:col-span-2 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#c9a24d]/25 bg-[#120d15] px-3.5 py-2.5">
+              <label class="flex cursor-pointer items-center gap-2 text-xs text-[#f1e9dc]">
+                <input id="fIsReread" type="checkbox" class="h-4 w-4 accent-[#c9a24d]" />
+                <span>Marcar como relectura</span>
+              </label>
+              <label class="flex items-center gap-2 text-xs text-[#b3a79f]">
+                Veces releído:
+                <input id="fRereads" type="number" min="0" max="99" value="0"
+                  class="w-16 rounded-lg border border-[#c9a24d]/30 bg-[#0d0a0e] px-2 py-1 text-right text-sm text-[#e2c47d] focus:border-[#c9a24d] focus:outline-none" />
+              </label>
             </div>
 
             <div class="sm:col-span-2">
@@ -482,13 +511,11 @@
           </div>
         </div>
 
-        <!-- Calificación estrellas -->
         <div class="rounded-xl border border-[#c9a24d]/25 bg-[#110c13] p-4 text-center">
           <div class="text-xs uppercase tracking-widest text-[#c9a24d]">Calificación (1 a 5 estrellas)</div>
           <div id="starRating" class="mt-2 flex justify-center gap-2 text-2xl"></div>
         </div>
 
-        <!-- Temas (1-5 círculos) y Personajes -->
         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
           <div class="rounded-xl border border-[#c9a24d]/25 bg-[#110c13] p-4">
             <h3 class="font-gothic text-sm uppercase tracking-wider text-[#c9a24d]">Temas (1–5 círculos)</h3>
@@ -499,12 +526,12 @@
             <h3 class="font-gothic text-sm uppercase tracking-wider text-[#c9a24d]">Personajes</h3>
             <div>
               <label for="fFavChar" class="block text-xs text-[#b3a79f]">Personaje favorito</label>
-              <input id="fFavChar" type="text"
+              <input id="fFavChar" type="text" lang="es" spellcheck="true"
                 class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
             </div>
             <div>
               <label for="fLeastChar" class="block text-xs text-[#b3a79f]">Personaje que menos me gustó</label>
-              <input id="fLeastChar" type="text"
+              <input id="fLeastChar" type="text" lang="es" spellcheck="true"
                 class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
             </div>
             <div class="grid grid-cols-2 gap-3 pt-1">
@@ -531,16 +558,15 @@
           </div>
         </div>
 
-        <!-- Frase, Mood, Notas y Opinión -->
         <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
           <div class="md:col-span-2">
             <label for="fQuote" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Frase favorita</label>
-            <textarea id="fQuote" rows="2"
+            <textarea id="fQuote" rows="2" lang="es" spellcheck="true"
               class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none"></textarea>
           </div>
           <div>
             <label for="fMood" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Mood</label>
-            <input id="fMood" type="text" placeholder="Niebla, tensión, obsesión..."
+            <input id="fMood" type="text" lang="es" spellcheck="true" placeholder="Niebla, tensión, obsesión..."
               class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none" />
           </div>
         </div>
@@ -548,28 +574,23 @@
         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
           <div>
             <label for="fNotes" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Notas</label>
-            <textarea id="fNotes" rows="3"
+            <textarea id="fNotes" rows="3" lang="es" spellcheck="true"
               class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none"></textarea>
           </div>
           <div>
-            <label for="fOpinion" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Opinión</label>
-            <textarea id="fOpinion" rows="3"
+            <label for="fOpinion" class="block text-xs uppercase tracking-wider text-[#c9a24d]">Opinión / Reseña</label>
+            <textarea id="fOpinion" rows="3" lang="es" spellcheck="true"
               class="mt-1 w-full rounded-xl border border-[#c9a24d]/30 bg-[#0d0a0e] px-3.5 py-2 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none"></textarea>
           </div>
         </div>
 
-        <!-- Bloques y subítems dinámicos -->
         <div class="rounded-xl border border-[#c9a24d]/30 bg-[#110c13] p-4">
           <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h3 class="font-gothic text-sm uppercase tracking-wider text-[#c9a24d]">
-                Bloques y subítems del libro
-              </h3>
-              <p class="text-xs text-[#b3a79f]">
-                Añade subtítulos/secciones, subrayados o citas, notas clave o listas libres.
-              </p>
+              <h3 class="font-gothic text-sm uppercase tracking-wider text-[#c9a24d]">Bloques y subítems del libro</h3>
+              <p class="text-xs text-[#b3a79f]">Subtítulos, subrayados, notas clave o listas libres.</p>
             </div>
-            <div class="flex flex-wrap gap-2">
+            <div class="edit-only-control flex flex-wrap gap-2">
               <select id="newBlockType"
                 class="rounded-lg border border-[#c9a24d]/35 bg-[#0d0a0e] px-2.5 py-1.5 text-xs text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none">
                 <option value="subtitle">Subtítulo / Sección</option>
@@ -589,10 +610,10 @@
         <div class="flex flex-wrap justify-end gap-3 border-t border-[#c9a24d]/20 pt-4">
           <button id="btnCancelModal" type="button"
             class="rounded-xl border border-[#c9a24d]/30 bg-[#1f1724] px-5 py-2.5 text-sm text-[#b3a79f] hover:text-white">
-            Cancelar
+            Cerrar
           </button>
-          <button type="submit"
-            class="rounded-xl bg-gradient-to-r from-[#8b1e2d] to-[#681421] px-6 py-2.5 text-sm font-semibold text-white shadow-lg hover:brightness-110">
+          <button id="btnSaveBook" type="submit"
+            class="edit-only-control rounded-xl bg-gradient-to-r from-[#8b1e2d] to-[#681421] px-6 py-2.5 text-sm font-semibold text-white shadow-lg hover:brightness-110">
             Guardar ficha
           </button>
         </div>
@@ -602,10 +623,10 @@
 
   <script>
     (() => {
-      // Clave estable para persistencia en localStorage
       const STORAGE_KEY = 'biblioteca_nocturna_books_v1';
       const GOAL_KEY = 'biblioteca_nocturna_goal_v1';
       const VIEW_KEY = 'biblioteca_nocturna_view_v1';
+      const TAGS_KEY = 'biblioteca_nocturna_tags_v1';
       const INITIAL_SLOTS = 50;
       const THEMES = ['Romance', 'Plot', 'Miedo', 'Thriller', 'Humor', 'Spicy'];
       const BLOCK_LABELS = {
@@ -616,975 +637,774 @@
       };
 
       let books = [];
+      let savedTags = [];
       let goalTarget = INITIAL_SLOTS;
       let coverMode = false;
       let activeSlot = null;
+      let isReadOnly = true;
       let draftCover = '';
       let draftRating = 0;
       let draftThemes = {};
       let draftCustomTags = [];
       let draftBlocks = [];
 
-      function createSampleCoverDataUrl() {
-        try {
-          const canvas = document.createElement('canvas');
-          canvas.width = 300;
-          canvas.height = 450;
-          const ctx = canvas.getContext('2d');
-          if (!ctx) return '';
+      const $ = (id) => document.getElementById(id);
 
-          const grad = ctx.createLinearGradient(0, 0, 0, 450);
-          grad.addColorStop(0, '#3a141d');
-          grad.addColorStop(0.55, '#170f1c');
-          grad.addColorStop(1, '#0d0a0e');
-          ctx.fillStyle = grad;
-          ctx.fillRect(0, 0, 300, 450);
+      const toast = (msg) => {
+        const el = $('toast');
+        el.textContent = msg;
+        el.classList.remove('opacity-0', 'translate-y-4');
+        el.classList.add('opacity-100', 'translate-y-0');
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => {
+          el.classList.remove('opacity-100', 'translate-y-0');
+          el.classList.add('opacity-0', 'translate-y-4');
+        }, 2600);
+      };
 
-          ctx.strokeStyle = '#c9a24d';
-          ctx.lineWidth = 4;
-          ctx.strokeRect(16, 16, 268, 418);
+      const emptyBook = (slot) => ({
+        slot,
+        title: '',
+        subtitle: '',
+        author: '',
+        genre: '',
+        customTags: [],
+        pages: 0,
+        status: 'pending',
+        isReread: false,
+        rereads: 0,
+        format: '',
+        startDate: '',
+        endDate: '',
+        rating: 0,
+        themes: Object.fromEntries(THEMES.map((t) => [t, 0])),
+        favChar: '',
+        leastChar: '',
+        cried: '',
+        recommend: '',
+        quote: '',
+        mood: '',
+        notes: '',
+        opinion: '',
+        cover: '',
+        blocks: []
+      });
 
-          ctx.fillStyle = '#e2c47d';
-          ctx.font = 'bold 23px Georgia, serif';
-          ctx.textAlign = 'center';
-          ctx.fillText('LA SOMBRA DE', 150, 120);
-          ctx.fillText('LA CATEDRAL', 150, 152);
+      const hasBookContent = (b) => Boolean(
+        b && (b.title || b.author || b.genre || (b.customTags && b.customTags.length) || b.pages || b.notes || b.opinion || b.cover || b.rereads)
+      );
 
-          ctx.strokeStyle = 'rgba(226,196,125,0.65)';
-          ctx.beginPath();
-          ctx.moveTo(150, 190);
-          ctx.lineTo(108, 268);
-          ctx.lineTo(150, 346);
-          ctx.lineTo(192, 268);
-          ctx.closePath();
-          ctx.stroke();
-
-          ctx.fillStyle = '#d6c8b6';
-          ctx.font = '13px Georgia, serif';
-          ctx.fillText('EJEMPLO PRECARGADO', 150, 398);
-          return canvas.toDataURL('image/png');
-        } catch (err) {
-          return '';
+      const normalizeTags = (arr) => {
+        const seen = new Set();
+        const out = [];
+        for (const item of arr || []) {
+          const clean = String(item || '').trim();
+          if (!clean) continue;
+          const key = clean.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            out.push(clean);
+          }
         }
-      }
+        return out;
+      };
 
-      function createEmptyBook(slot) {
-        return {
-          slot,
-          title: '',
-          subtitle: '',
-          author: '',
-          genre: '',
-          customTags: [],
-          pages: 0,
-          format: 'Digital',
-          status: 'pending',
-          startDate: '',
-          endDate: '',
-          rating: 0,
-          themes: { Romance: 0, Plot: 0, Miedo: 0, Thriller: 0, Humor: 0, Spicy: 0 },
-          favChar: '',
-          leastChar: '',
-          cried: '',
-          recommend: '',
-          quote: '',
-          mood: '',
-          notes: '',
-          opinion: '',
-          blocks: [],
-          cover: ''
-        };
-      }
-
-      function createInitialLibrary() {
-        const list = Array.from({ length: INITIAL_SLOTS }, (_, i) => createEmptyBook(i + 1));
-        list[0] = {
-          slot: 1,
-          title: 'La sombra de la catedral',
-          subtitle: 'Edición comentada · Ejemplo precargado',
-          author: 'E. R. Vance',
-          genre: 'Terror gótico',
-          customTags: ['Catedrales', 'Misterio', 'Kindle'],
-          pages: 412,
-          format: 'Digital',
-          status: 'read',
-          startDate: '2026-11-02',
-          endDate: '2026-11-18',
-          rating: 5,
-          themes: { Romance: 2, Plot: 5, Miedo: 4, Thriller: 4, Humor: 1, Spicy: 1 },
-          favChar: 'Clara',
-          leastChar: 'El inquisidor',
-          cried: 'Sí',
-          recommend: 'Sí',
-          quote: 'Las piedras guardan más memoria que los hombres.',
-          mood: 'Incienso, lluvia y sospecha',
-          notes: 'Ejemplo listo para editar o vaciar desde la ficha.',
-          opinion: 'Atmósfera impecable y ritmo sostenido.',
-          blocks: [
-            { id: 'ex_1', type: 'subtitle', label: 'Capítulo III · La cripta', text: 'Punto de giro principal' },
-            { id: 'ex_2', type: 'highlight', label: 'Subrayado p. 118', text: 'No temas a la oscuridad; teme a lo que aprende a ver en ella.' },
-            { id: 'ex_3', type: 'keynote', label: 'Clave del libro', text: 'La carta anónima cambia el motivo de toda la investigación.' },
-            { id: 'ex_4', type: 'list', label: 'Revisar al releer', text: 'Simbolismo del reloj de arena y los nombres en latín.' }
-          ],
-          cover: createSampleCoverDataUrl()
-        };
-        return list;
-      }
-
-      function normalizeBook(b, slot) {
-        const base = createEmptyBook(slot);
-        const safeTags = Array.isArray(b && b.customTags)
-          ? b.customTags.map(t => String(t || '').trim()).filter(Boolean)
-          : [];
-        const safeBlocks = Array.isArray(b && b.blocks)
-          ? b.blocks.map((blk, idx) => ({
-              id: blk && blk.id ? String(blk.id) : `blk_${slot}_${idx}_${Date.now()}`,
-              type: BLOCK_LABELS[blk && blk.type] ? blk.type : 'list',
-              label: String((blk && blk.label) || ''),
-              text: String((blk && blk.text) || '')
-            }))
-          : [];
-
-        return {
-          ...base,
-          ...(b || {}),
-          slot,
-          subtitle: String((b && b.subtitle) || ''),
-          customTags: Array.from(new Set(safeTags)),
-          themes: { ...base.themes, ...((b && b.themes) || {}) },
-          blocks: safeBlocks
-        };
-      }
-
-      function renumberBooks() {
-        books = books.map((b, i) => ({ ...b, slot: i + 1 }));
-      }
-
-      function showToast(msg) {
-        const toast = document.getElementById('toast');
-        toast.textContent = msg;
-        toast.classList.remove('opacity-0', 'translate-y-4');
-        clearTimeout(showToast._timer);
-        showToast._timer = setTimeout(() => {
-          toast.classList.add('opacity-0', 'translate-y-4');
-        }, 2800);
-      }
-
-      function saveBooks() {
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
-        } catch (err) {
-          showToast('Espacio lleno en el navegador: exporta el respaldo JSON.');
+      const syncSavedTagsFromBooks = () => {
+        const fromBooks = [];
+        for (const b of books) {
+          if (b.genre) fromBooks.push(b.genre);
+          if (Array.isArray(b.customTags)) fromBooks.push(...b.customTags);
         }
-      }
+        savedTags = normalizeTags([...savedTags, ...fromBooks]);
+        localStorage.setItem(TAGS_KEY, JSON.stringify(savedTags));
+      };
 
-      function loadBooks() {
+      const loadState = () => {
         try {
+          const rawGoal = Number(localStorage.getItem(GOAL_KEY));
+          goalTarget = rawGoal > 0 ? rawGoal : INITIAL_SLOTS;
           coverMode = localStorage.getItem(VIEW_KEY) === 'cover';
-          const savedGoal = Number(localStorage.getItem(GOAL_KEY) || INITIAL_SLOTS);
-          goalTarget = Number.isFinite(savedGoal) && savedGoal >= 1 ? Math.round(savedGoal) : INITIAL_SLOTS;
+          savedTags = normalizeTags(JSON.parse(localStorage.getItem(TAGS_KEY) || '[]'));
 
-          const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) {
-            books = createInitialLibrary();
-            saveBooks();
-            return;
+          const rawBooks = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+          if (Array.isArray(rawBooks) && rawBooks.length) {
+            const count = Math.max(INITIAL_SLOTS, goalTarget, rawBooks.length);
+            books = Array.from({ length: count }, (_, i) => ({
+              ...emptyBook(i + 1),
+              ...(rawBooks[i] || {}),
+              slot: i + 1
+            }));
+          } else {
+            books = Array.from({ length: INITIAL_SLOTS }, (_, i) => emptyBook(i + 1));
           }
-          const parsed = JSON.parse(raw);
-          if (!Array.isArray(parsed) || !parsed.length) {
-            books = createInitialLibrary();
-            saveBooks();
-            return;
+        } catch {
+          books = Array.from({ length: INITIAL_SLOTS }, (_, i) => emptyBook(i + 1));
+        }
+        syncSavedTagsFromBooks();
+        $('goalInput').value = goalTarget;
+      };
+
+      const saveState = () => {
+        syncSavedTagsFromBooks();
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(books));
+        localStorage.setItem(GOAL_KEY, String(goalTarget));
+        localStorage.setItem(VIEW_KEY, coverMode ? 'cover' : 'spine');
+      };
+
+      const countBookQuotesAndHighlights = (b) => {
+        const blocks = Array.isArray(b.blocks) ? b.blocks : [];
+        const highlights = blocks.filter((blk) => blk.type === 'highlight' && String(blk.text || '').trim()).length;
+        const hasQuote = String(b.quote || '').trim().length > 0 ? 1 : 0;
+        return highlights + hasQuote;
+      };
+
+      const getBookRelics = (b) => {
+        if (!b) return [];
+        const relics = [];
+        const rereads = Number(b.rereads || 0);
+        const pages = Number(b.pages || 0);
+        const hasOpinion = String(b.opinion || '').trim().length > 0;
+        const quotesCount = countBookQuotesAndHighlights(b);
+        const blocksCount = Array.isArray(b.blocks) ? b.blocks.length : 0;
+
+        if (b.status === 'read') relics.push('Sello cumplido');
+        if (rereads >= 1 || b.isReread) relics.push('Relectura');
+        if (rereads >= 3) relics.push('Racha 3×');
+        if (pages >= 500) relics.push('Tomo extenso');
+        if (hasOpinion) relics.push('Reseña');
+        if (quotesCount >= 2) relics.push('Cazacitas');
+        if (blocksCount >= 3) relics.push('Cuaderno denso');
+        return relics;
+      };
+
+      const computeGlobalRelicsAndStreak = () => {
+        const readBooks = books.filter((b) => b.status === 'read');
+        const pagesRead = readBooks.reduce((acc, b) => acc + (Number(b.pages) || 0), 0);
+        const totalRereads = books.reduce((acc, b) => acc + (Number(b.rereads) || 0), 0);
+        const maxBookRereads = Math.max(0, ...books.map((b) => Number(b.rereads) || 0));
+        const opinionsCount = books.filter((b) => String(b.opinion || '').trim().length > 0).length;
+        const quotesTotal = books.reduce((acc, b) => acc + countBookQuotesAndHighlights(b), 0);
+        const blocksCount = books.reduce((acc, b) => acc + (Array.isArray(b.blocks) ? b.blocks.length : 0), 0);
+
+        const byMonth = new Map();
+        for (const b of readBooks) {
+          if (!b.endDate || b.endDate.length < 7) continue;
+          const ym = b.endDate.slice(0, 7);
+          byMonth.set(ym, (byMonth.get(ym) || 0) + 1);
+        }
+
+        const monthsSorted = [...byMonth.keys()].sort();
+        let streak = 0;
+        let prev = null;
+        for (const ym of monthsSorted) {
+          if (!prev) {
+            streak = 1;
+          } else {
+            const [y1, m1] = prev.split('-').map(Number);
+            const [y2, m2] = ym.split('-').map(Number);
+            streak = (y2 - y1) * 12 + (m2 - m1) === 1 ? streak + 1 : 1;
           }
-          books = parsed.map((b, i) => normalizeBook(b, i + 1));
-          renumberBooks();
-        } catch (err) {
-          books = createInitialLibrary();
+          prev = ym;
         }
-      }
 
-      function updateViewToggleUI() {
-        const label = coverMode ? 'Vista: Portada' : 'Vista: Lomo gótico';
-        document.getElementById('btnToggleView').textContent = label;
-        document.getElementById('btnToolsToggleView').textContent = `Alternar vista (${coverMode ? 'actual: Portada' : 'actual: Lomo gótico'})`;
-      }
+        const maxInMonth = Math.max(0, ...byMonth.values());
 
-      function syncGenreFilterOptions() {
-        const select = document.getElementById('genreFilter');
-        const datalist = document.getElementById('genreSuggestions');
-        const prev = select.value;
-        const set = new Set(['Terror gótico', 'Gótico', 'Thriller', 'Fantasía oscura', 'Misterio', 'Clásicos']);
+        const unlocked = [
+          { label: '500 páginas', ok: pagesRead >= 500 },
+          { label: '1.000 páginas', ok: pagesRead >= 1000 },
+          { label: '2.500 páginas', ok: pagesRead >= 2500 },
+          { label: '1 libro / mes', ok: maxInMonth >= 1 },
+          { label: '2 libros / mes', ok: maxInMonth >= 2 },
+          { label: 'Relectura activa', ok: totalRereads >= 1 },
+          { label: 'Tomo 3×', ok: maxBookRereads >= 3 },
+          { label: 'Devoto 5×', ok: totalRereads >= 5 },
+          { label: 'Crítico nocturno', ok: opinionsCount >= 5 },
+          { label: 'Cronista de citas', ok: quotesTotal >= 5 },
+          { label: 'Archivero', ok: blocksCount >= 10 },
+          { label: 'Coleccionista de sombras', ok: savedTags.length >= 5 }
+        ].filter((r) => r.ok);
 
-        books.forEach(b => {
-          if (b.genre && b.genre.trim()) set.add(b.genre.trim());
-          if (Array.isArray(b.customTags)) {
-            b.customTags.forEach(t => { if (t && t.trim()) set.add(t.trim()); });
-          }
-        });
+        return { unlocked, streak, totalRereads, opinionsCount, quotesTotal };
+      };
 
-        const sorted = Array.from(set).sort((a, b) => a.localeCompare(b, 'es'));
-        select.innerHTML = '<option value="all">Todos los géneros/etiquetas</option>';
-        datalist.innerHTML = '';
-
-        sorted.forEach(item => {
-          const opt = document.createElement('option');
-          opt.value = item;
-          opt.textContent = item;
-          select.appendChild(opt);
-
-          const dlOpt = document.createElement('option');
-          dlOpt.value = item;
-          datalist.appendChild(dlOpt);
-        });
-
-        if (Array.from(select.options).some(o => o.value === prev)) {
-          select.value = prev;
-        }
-      }
-
-      function matchesFilters(book) {
-        const q = document.getElementById('searchInput').value.trim().toLowerCase();
-        const status = document.getElementById('statusFilter').value;
-        const format = document.getElementById('formatFilter').value;
-        const genre = document.getElementById('genreFilter').value;
-
-        if (status !== 'all' && book.status !== status) return false;
-        if (format !== 'all' && book.format !== format) return false;
-        if (genre !== 'all') {
-          const inGenre = (book.genre || '').toLowerCase() === genre.toLowerCase();
-          const inTags = Array.isArray(book.customTags) && book.customTags.some(t => t.toLowerCase() === genre.toLowerCase());
-          if (!inGenre && !inTags) return false;
-        }
-        if (q) {
-          const tagsText = (book.customTags || []).join(' ');
-          const blocksText = (book.blocks || []).map(blk => `${blk.label} ${blk.text}`).join(' ');
-          const hay = `${book.slot} ${book.title} ${book.subtitle} ${book.author} ${book.genre} ${tagsText} ${blocksText}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
-        return true;
-      }
-
-      function renderStats() {
-        const readCount = books.filter(b => b.status === 'read').length;
-        const readingCount = books.filter(b => b.status === 'reading').length;
-        const pendingCount = books.filter(b => b.status === 'pending').length;
-        const withPages = books.filter(b => Number(b.pages) > 0);
-        const avgPages = withPages.length
-          ? Math.round(withPages.reduce((acc, b) => acc + Number(b.pages), 0) / withPages.length)
-          : 0;
+      const renderStatsAndFilters = (visibleBooks) => {
+        const readCount = books.filter((b) => b.status === 'read').length;
+        const readingCount = books.filter((b) => b.status === 'reading').length;
+        const pendingCount = books.filter((b) => b.status === 'pending').length;
+        const pagesRead = books
+          .filter((b) => b.status === 'read')
+          .reduce((acc, b) => acc + (Number(b.pages) || 0), 0);
 
         const pct = Math.min(100, Math.round((readCount / Math.max(1, goalTarget)) * 100));
-        document.getElementById('goalInput').value = goalTarget;
-        document.getElementById('progressLabel').textContent = `${readCount} / ${goalTarget} (${pct}%)`;
-        document.getElementById('progressBar').style.width = `${pct}%`;
-        document.getElementById('statRead').textContent = readCount;
-        document.getElementById('statReading').textContent = readingCount;
-        document.getElementById('statPending').textContent = pendingCount;
-        document.getElementById('statAvgPages').textContent = avgPages;
-      }
+        $('progressLabel').textContent = `${readCount} / ${goalTarget} (${pct}%)`;
+        $('progressBar').style.width = `${pct}%`;
+        $('statRead').textContent = String(readCount);
+        $('statReading').textContent = String(readingCount);
+        $('statPending').textContent = String(pendingCount);
+        $('statPagesRead').textContent = pagesRead.toLocaleString('es-ES');
+        $('visibleCount').textContent = `Mostrando ${visibleBooks.length} de ${books.length} lomos`;
 
-      function createShelfOrnament(variant) {
-        const wrap = document.createElement('div');
-        wrap.className = 'hidden sm:flex items-end justify-center pb-1 select-none opacity-80';
-        wrap.setAttribute('aria-hidden', 'true');
-        const paths = variant === 'left'
-          ? '<path d="M12 72 Q10 40 16 14"/><path d="M12 46 C4 40 5 28 13 33"/><path d="M14 26 C10 14 20 12 21 22"/>'
-          : '<rect x="8" y="42" width="18" height="30" rx="2"/><path d="M17 28 Q21 35 17 42 Q13 35 17 28 Z"/><path d="M17 54 C14 50 11 54 17 61 C23 54 20 50 17 54 Z"/>';
-        wrap.innerHTML = `<svg class="ornament-svg h-20 w-8" viewBox="0 0 32 76">${paths}</svg>`;
-        return wrap;
-      }
+        const { unlocked, streak, totalRereads, opinionsCount, quotesTotal } = computeGlobalRelicsAndStreak();
+        const bar = $('globalRelicsBar');
+        const badgesWrap = $('badgesList');
+        badgesWrap.innerHTML = '';
 
-      function renderShelf() {
-        const container = document.getElementById('bookshelf');
-        container.innerHTML = '';
+        if (unlocked.length) {
+          bar.classList.remove('hidden');
+          bar.classList.add('flex');
+          for (const r of unlocked) {
+            const pill = document.createElement('span');
+            pill.className = 'rounded-full border border-[#e2c47d]/70 bg-[#3a1622] px-2.5 py-0.5 text-[11px] text-[#f3d58d]';
+            pill.textContent = `✦ ${r.label}`;
+            badgesWrap.appendChild(pill);
+          }
+          $('streakLabel').textContent = `Racha: ${streak} · Relecturas: ${totalRereads} · Reseñas: ${opinionsCount} · Citas: ${quotesTotal}`;
+        } else {
+          bar.classList.add('hidden');
+          bar.classList.remove('flex');
+        }
 
-        let visibleTotal = 0;
-        const heights = [124, 138, 114, 132, 120, 140, 116, 134, 126, 136];
-        const widths = ['92%', '100%', '88%', '96%', '94%', '100%', '90%', '98%', '92%', '96%'];
-        const tilts = [0, 0, -4, 0, 0, 0, 4.2, 0, 0, -3];
-        const shelfCount = Math.ceil(books.length / 10);
+        const genreSelect = $('genreFilter');
+        const currentGenre = genreSelect.value;
+        genreSelect.innerHTML = '<option value="all">Todos los géneros/etiquetas</option>';
+        for (const tag of savedTags) {
+          const opt = document.createElement('option');
+          opt.value = tag;
+          opt.textContent = tag;
+          genreSelect.appendChild(opt);
+        }
+        genreSelect.value = savedTags.includes(currentGenre) ? currentGenre : 'all';
 
-        for (let shelf = 0; shelf < shelfCount; shelf++) {
-          const shelfBlock = document.createElement('div');
-          shelfBlock.className = 'shelf-tier';
+        const dl = $('genreSuggestions');
+        dl.innerHTML = '';
+        for (const tag of savedTags) {
+          const o = document.createElement('option');
+          o.value = tag;
+          dl.appendChild(o);
+        }
+      };
 
-          const rowWrap = document.createElement('div');
-          rowWrap.className = 'flex items-end gap-2';
-          rowWrap.appendChild(createShelfOrnament('left'));
+      const getFilteredBooks = () => {
+        const q = $('searchInput').value.trim().toLowerCase();
+        const status = $('statusFilter').value;
+        const format = $('formatFilter').value;
+        const genre = $('genreFilter').value;
+
+        return books.filter((b) => {
+          if (status !== 'all' && b.status !== status) return false;
+          if (format !== 'all' && b.format !== format) return false;
+          if (genre !== 'all') {
+            const gMatch = (b.genre || '').toLowerCase() === genre.toLowerCase();
+            const tMatch = (b.customTags || []).some((t) => t.toLowerCase() === genre.toLowerCase());
+            if (!gMatch && !tMatch) return false;
+          }
+          if (q) {
+            const haystack = [
+              String(b.slot),
+              b.title,
+              b.subtitle,
+              b.author,
+              b.genre,
+              ...(b.customTags || [])
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(q)) return false;
+          }
+          return true;
+        });
+      };
+
+      const renderShelf = () => {
+        const filtered = getFilteredBooks();
+        renderStatsAndFilters(filtered);
+
+        const shelf = $('bookshelf');
+        shelf.innerHTML = '';
+
+        const perTier = 25;
+        const tiers = Math.max(2, Math.ceil(books.length / perTier));
+
+        for (let t = 0; t < tiers; t++) {
+          const slice = books.slice(t * perTier, (t + 1) * perTier);
+          if (!slice.length) continue;
+
+          const tierEl = document.createElement('div');
+          tierEl.className = 'shelf-tier';
 
           const row = document.createElement('div');
-          row.className = 'grid flex-1 grid-cols-5 items-end gap-1.5 px-1 sm:grid-cols-10 sm:gap-2';
+          row.className = 'grid grid-cols-5 gap-1.5 sm:grid-cols-13 md:grid-cols-[repeat(25,minmax(0,1fr))] items-end';
 
-          for (let i = 0; i < 10; i++) {
-            const idx = shelf * 10 + i;
-            if (idx >= books.length) break;
-            const book = books[idx];
-            const isMatch = matchesFilters(book);
-            if (isMatch) visibleTotal++;
-
-            const useCover = coverMode && Boolean(book.cover);
-            const tilt = tilts[(idx + shelf) % tilts.length];
+          for (const b of slice) {
+            const isVisible = filtered.some((f) => f.slot === b.slot);
             const btn = document.createElement('button');
             btn.type = 'button';
-            btn.style.height = `${heights[(idx * 3 + shelf) % heights.length]}px`;
-            btn.style.width = widths[(idx + shelf * 2) % widths.length];
-            btn.style.margin = '0 auto';
-            if (tilt !== 0) btn.style.transform = `rotate(${tilt}deg)`;
+            const heightPx = 112 + ((b.slot * 7) % 24);
+            btn.style.height = `${heightPx}px`;
+            btn.className = `spine-btn spine-${b.status || 'pending'} ${coverMode ? 'spine-cover-mode' : ''} ${!isVisible ? 'spine-filtered-out' : ''}`;
+            const rereadTag = (Number(b.rereads) || 0) > 0 ? ` · ${b.rereads}× relectura` : '';
+            btn.title = b.title ? `#${b.slot} · ${b.title}${rereadTag}` : `Lomo #${b.slot} (vacío)`;
 
-            btn.className = `spine-btn spine-${book.status} ${useCover ? 'spine-cover-mode' : ''} ${isMatch ? '' : 'spine-filtered-out'}`;
-            btn.title = book.title ? `#${book.slot} · ${book.title}` : `Lomo #${book.slot} (libre)`;
-
-            if (useCover) {
+            if (coverMode && b.cover) {
               const img = document.createElement('img');
-              img.src = book.cover;
-              img.alt = book.title || `Portada #${book.slot}`;
+              img.src = b.cover;
+              img.alt = b.title || `Portada ${b.slot}`;
               img.className = 'spine-cover-bg';
               btn.appendChild(img);
-
-              const scrim = document.createElement('div');
-              scrim.className = 'spine-cover-scrim';
-
-              const numEl = document.createElement('span');
-              numEl.className = 'font-gothic text-[10px] font-semibold text-[#e2c47d]';
-              numEl.textContent = book.slot;
-
-              const titleEl = document.createElement('span');
-              titleEl.className = 'max-w-full truncate px-0.5 text-[8px] font-medium text-white/95';
-              titleEl.textContent = book.title || '';
-
-              scrim.append(numEl, titleEl);
-              btn.appendChild(scrim);
-            } else {
-              const numEl = document.createElement('span');
-              numEl.className = 'font-gothic text-[11px] font-semibold tracking-wide';
-              numEl.textContent = book.slot;
-
-              const titleEl = document.createElement('span');
-              titleEl.className = 'max-w-full truncate px-1 text-[9px] leading-tight opacity-90';
-              titleEl.style.writingMode = 'vertical-rl';
-              titleEl.style.transform = 'rotate(180deg)';
-              titleEl.textContent = book.title || '';
-
-              btn.append(numEl, titleEl);
             }
 
-            btn.addEventListener('click', () => openModal(book.slot));
+            const scrim = document.createElement('div');
+            scrim.className = 'spine-cover-scrim';
+            const num = document.createElement('span');
+            num.className = 'font-gothic text-[10px] font-semibold';
+            num.textContent = (Number(b.rereads) || 0) > 0 ? `${b.slot}✦` : String(b.slot);
+            const label = document.createElement('span');
+            label.className = 'line-clamp-3 w-full text-[9px] leading-tight tracking-tight opacity-90';
+            label.style.writingMode = 'vertical-rl';
+            label.style.transform = 'rotate(180deg)';
+            label.textContent = b.title || 'Libre';
+            scrim.append(num, label);
+            btn.appendChild(scrim);
+
+            btn.addEventListener('click', () => openModal(b.slot, hasBookContent(b)));
             row.appendChild(btn);
           }
 
-          rowWrap.appendChild(row);
-          rowWrap.appendChild(createShelfOrnament('right'));
-
           const plank = document.createElement('div');
           plank.className = 'shelf-plank';
-
-          shelfBlock.append(rowWrap, plank);
-          container.appendChild(shelfBlock);
+          tierEl.append(row, plank);
+          shelf.appendChild(tierEl);
         }
 
-        document.getElementById('visibleCount').textContent = `Mostrando ${visibleTotal} de ${books.length} lomos`;
-      }
+        $('btnToggleView').textContent = coverMode ? 'Vista: Portada' : 'Vista: Lomo gótico';
+      };
 
-      function renderStars() {
-        const wrap = document.getElementById('starRating');
+      const setReadOnlyMode = (readOnly) => {
+        isReadOnly = readOnly;
+        const form = $('bookForm');
+        form.classList.toggle('read-only-mode', readOnly);
+        $('modeBadge').textContent = readOnly ? 'Modo lectura' : 'Modo edición';
+        $('btnEditBook').classList.toggle('hidden', !readOnly);
+        renderTagsUI();
+        renderBlocksUI();
+        renderStarsUI();
+        renderThemesUI();
+      };
+
+      const calcDays = () => {
+        const s = $('fStart').value;
+        const e = $('fEnd').value;
+        if (!s || !e) {
+          $('calculatedDays').textContent = '— días';
+          return;
+        }
+        const diff = Math.round((new Date(e) - new Date(s)) / 86400000);
+        $('calculatedDays').textContent = diff >= 0 ? `${diff} días` : 'Fecha fin anterior';
+      };
+
+      const renderStarsUI = () => {
+        const wrap = $('starRating');
         wrap.innerHTML = '';
         for (let i = 1; i <= 5; i++) {
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.textContent = i <= draftRating ? '★' : '☆';
-          btn.className = i <= draftRating ? 'text-[#e2c47d]' : 'text-[#6c605c] hover:text-[#c9a24d]';
-          btn.addEventListener('click', () => {
-            draftRating = draftRating === i ? 0 : i;
-            renderStars();
-          });
+          btn.className = i <= draftRating ? 'text-[#e2c47d]' : 'text-[#6c6069]';
+          if (!isReadOnly) {
+            btn.addEventListener('click', () => {
+              draftRating = draftRating === i ? 0 : i;
+              renderStarsUI();
+            });
+          }
           wrap.appendChild(btn);
         }
-      }
+      };
 
-      function renderThemes() {
-        const wrap = document.getElementById('themesContainer');
+      const renderThemesUI = () => {
+        const wrap = $('themesContainer');
         wrap.innerHTML = '';
-        THEMES.forEach(theme => {
+        for (const theme of THEMES) {
           const row = document.createElement('div');
-          row.className = 'flex items-center justify-between gap-2';
-
-          const label = document.createElement('span');
-          label.className = 'text-xs text-[#f1e9dc]';
-          label.textContent = theme;
+          row.className = 'flex items-center justify-between gap-2 text-xs';
+          const lbl = document.createElement('span');
+          lbl.textContent = theme;
+          lbl.className = 'text-[#d8cec2]';
 
           const dots = document.createElement('div');
           dots.className = 'flex gap-1.5';
-          const currentVal = Number(draftThemes[theme] || 0);
-
-          for (let v = 1; v <= 5; v++) {
+          const cur = Number(draftThemes[theme] || 0);
+          for (let i = 1; i <= 5; i++) {
             const dot = document.createElement('button');
             dot.type = 'button';
-            dot.className = `h-5 w-5 rounded-full border transition ${
-              v <= currentVal
-                ? 'border-[#e2c47d] bg-[#8b1e2d]'
-                : 'border-[#c9a24d]/40 bg-[#0d0a0e] hover:border-[#c9a24d]'
-            }`;
-            dot.title = `${theme}: ${v}/5`;
-            dot.addEventListener('click', () => {
-              draftThemes[theme] = draftThemes[theme] === v ? 0 : v;
-              renderThemes();
-            });
+            dot.className = `h-4 w-4 rounded-full border ${i <= cur ? 'border-[#e2c47d] bg-[#8b1e2d]' : 'border-[#c9a24d]/35 bg-[#0d0a0e]'}`;
+            if (!isReadOnly) {
+              dot.addEventListener('click', () => {
+                draftThemes[theme] = draftThemes[theme] === i ? 0 : i;
+                renderThemesUI();
+              });
+            }
             dots.appendChild(dot);
           }
-
-          row.append(label, dots);
+          row.append(lbl, dots);
           wrap.appendChild(row);
-        });
-      }
-
-      function renderCustomTags() {
-        const wrap = document.getElementById('customTagsList');
-        wrap.innerHTML = '';
-        if (!draftCustomTags.length) {
-          wrap.innerHTML = '<span class="text-xs text-[#8d8079]">Sin etiquetas propias todavía.</span>';
-          return;
         }
-        draftCustomTags.forEach((tag, idx) => {
+      };
+
+      const addTagToDraft = (rawTag) => {
+        const clean = String(rawTag || '').trim();
+        if (!clean) return;
+        draftCustomTags = normalizeTags([...draftCustomTags, clean]);
+        savedTags = normalizeTags([...savedTags, clean]);
+        localStorage.setItem(TAGS_KEY, JSON.stringify(savedTags));
+        renderTagsUI();
+      };
+
+      const renderTagsUI = () => {
+        const list = $('customTagsList');
+        list.innerHTML = '';
+        for (const tag of draftCustomTags) {
           const chip = document.createElement('span');
-          chip.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#c9a24d]/45 bg-[#231a29] px-2.5 py-0.5 text-xs text-[#e2c47d]';
+          chip.className = 'inline-flex items-center gap-1.5 rounded-full border border-[#c9a24d]/50 bg-[#251b2b] px-2.5 py-0.5 text-xs text-[#e2c47d]';
           chip.textContent = tag;
-          const del = document.createElement('button');
-          del.type = 'button';
-          del.textContent = '×';
-          del.className = 'text-[#e06379] hover:text-white';
-          del.addEventListener('click', () => {
-            draftCustomTags.splice(idx, 1);
-            renderCustomTags();
-          });
-          chip.appendChild(del);
-          wrap.appendChild(chip);
-        });
-      }
-
-      function renderDynamicBlocks() {
-        const wrap = document.getElementById('dynamicBlocksList');
-        wrap.innerHTML = '';
-
-        if (!draftBlocks.length) {
-          wrap.innerHTML = '<div class="rounded-lg border border-dashed border-[#c9a24d]/25 p-4 text-center text-xs text-[#9f938c]">No hay bloques extra en esta ficha. Usa "+ Añadir bloque" para agregar subtítulos, subrayados o listas.</div>';
-          return;
+          if (!isReadOnly) {
+            const rm = document.createElement('button');
+            rm.type = 'button';
+            rm.textContent = '×';
+            rm.className = 'hover:text-white';
+            rm.addEventListener('click', () => {
+              draftCustomTags = draftCustomTags.filter((t) => t !== tag);
+              renderTagsUI();
+            });
+            chip.appendChild(rm);
+          }
+          list.appendChild(chip);
         }
 
+        const bank = $('savedTagsBank');
+        bank.innerHTML = '';
+        for (const tag of savedTags) {
+          const exists = draftCustomTags.some((t) => t.toLowerCase() === tag.toLowerCase());
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = exists ? `✓ ${tag}` : `+ ${tag}`;
+          btn.className = `rounded-full border px-2.5 py-0.5 text-[11px] transition ${
+            exists
+              ? 'border-[#e2c47d] bg-[#8b1e2d]/40 text-white'
+              : 'border-[#c9a24d]/25 bg-[#19121e] text-[#b3a79f] hover:border-[#e2c47d] hover:text-[#e2c47d]'
+          }`;
+          btn.addEventListener('click', () => addTagToDraft(tag));
+          bank.appendChild(btn);
+        }
+      };
+
+      const renderBlocksUI = () => {
+        const wrap = $('dynamicBlocksList');
+        wrap.innerHTML = '';
         draftBlocks.forEach((blk, idx) => {
           const card = document.createElement('div');
-          card.className = 'rounded-xl border border-[#c9a24d]/25 bg-[#17121c] p-3';
+          card.className = 'rounded-xl border border-[#c9a24d]/25 bg-[#0d0a0e] p-3';
+          const head = document.createElement('div');
+          head.className = 'flex items-center justify-between gap-2 text-xs text-[#c9a24d]';
+          head.textContent = BLOCK_LABELS[blk.type] || 'Bloque';
 
-          const top = document.createElement('div');
-          top.className = 'flex flex-wrap items-center justify-between gap-2 pb-2';
+          if (!isReadOnly) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.textContent = 'Eliminar';
+            del.className = 'text-[#e06379] hover:underline';
+            del.addEventListener('click', () => {
+              draftBlocks.splice(idx, 1);
+              renderBlocksUI();
+            });
+            head.appendChild(del);
+          }
 
-          const typeSelect = document.createElement('select');
-          typeSelect.className = 'rounded-lg border border-[#c9a24d]/30 bg-[#0d0a0e] px-2 py-1 text-xs text-[#e2c47d]';
-          Object.entries(BLOCK_LABELS).forEach(([val, label]) => {
-            const opt = document.createElement('option');
-            opt.value = val;
-            opt.textContent = label;
-            if (blk.type === val) opt.selected = true;
-            typeSelect.appendChild(opt);
+          const ta = document.createElement('textarea');
+          ta.rows = blk.type === 'subtitle' ? 1 : 2;
+          ta.value = blk.text || '';
+          ta.lang = 'es';
+          ta.spellcheck = true;
+          ta.placeholder = 'Escribe aquí...';
+          ta.className = 'mt-2 w-full rounded-lg border border-[#c9a24d]/25 bg-[#161018] px-3 py-1.5 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none';
+          ta.addEventListener('input', (e) => {
+            draftBlocks[idx].text = e.target.value;
           });
-          typeSelect.addEventListener('change', () => { blk.type = typeSelect.value; });
-
-          const actions = document.createElement('div');
-          actions.className = 'flex items-center gap-1';
-
-          const upBtn = document.createElement('button');
-          upBtn.type = 'button';
-          upBtn.textContent = '↑';
-          upBtn.disabled = idx === 0;
-          upBtn.className = 'rounded border border-[#c9a24d]/30 px-2 py-0.5 text-xs text-[#f1e9dc] disabled:opacity-35';
-          upBtn.addEventListener('click', () => {
-            [draftBlocks[idx - 1], draftBlocks[idx]] = [draftBlocks[idx], draftBlocks[idx - 1]];
-            renderDynamicBlocks();
-          });
-
-          const downBtn = document.createElement('button');
-          downBtn.type = 'button';
-          downBtn.textContent = '↓';
-          downBtn.disabled = idx === draftBlocks.length - 1;
-          downBtn.className = 'rounded border border-[#c9a24d]/30 px-2 py-0.5 text-xs text-[#f1e9dc] disabled:opacity-35';
-          downBtn.addEventListener('click', () => {
-            [draftBlocks[idx + 1], draftBlocks[idx]] = [draftBlocks[idx], draftBlocks[idx + 1]];
-            renderDynamicBlocks();
-          });
-
-          const delBtn = document.createElement('button');
-          delBtn.type = 'button';
-          delBtn.textContent = 'Borrar';
-          delBtn.className = 'rounded border border-[#8b1e2d]/60 bg-[#281318] px-2 py-0.5 text-xs text-[#f5d2d9] hover:bg-[#3c1922]';
-          delBtn.addEventListener('click', () => {
-            draftBlocks.splice(idx, 1);
-            renderDynamicBlocks();
-          });
-
-          actions.append(upBtn, downBtn, delBtn);
-          top.append(typeSelect, actions);
-
-          const labelInput = document.createElement('input');
-          labelInput.type = 'text';
-          labelInput.value = blk.label || '';
-          labelInput.placeholder = 'Título o etiqueta del bloque (ej. Capítulo 4, Subrayado p. 80...)';
-          labelInput.className = 'mt-1 w-full rounded-lg border border-[#c9a24d]/25 bg-[#0d0a0e] px-3 py-1.5 text-xs text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none';
-          labelInput.addEventListener('input', () => { blk.label = labelInput.value; });
-
-          const textArea = document.createElement('textarea');
-          textArea.rows = blk.type === 'subtitle' ? 1 : 3;
-          textArea.value = blk.text || '';
-          textArea.placeholder = blk.type === 'highlight' ? 'Pega aquí lo que subrayaste...' : 'Escribe el contenido o ítem...';
-          textArea.className = 'mt-2 w-full rounded-lg border border-[#c9a24d]/25 bg-[#0d0a0e] px-3 py-1.5 text-sm text-[#f1e9dc] focus:border-[#c9a24d] focus:outline-none';
-          textArea.addEventListener('input', () => { blk.text = textArea.value; });
-
-          card.append(top, labelInput, textArea);
+          card.append(head, ta);
           wrap.appendChild(card);
         });
-      }
+      };
 
-      function updateCoverPreview() {
-        const img = document.getElementById('coverPreview');
-        const placeholder = document.getElementById('coverPlaceholder');
-        const spineImg = document.getElementById('spinePreviewImg');
-        const spinePreview = document.getElementById('spinePreview');
-        const status = document.getElementById('fStatus').value || 'pending';
+      const renderBookRelicsInModal = (b) => {
+        const wrap = $('bookRelicsList');
+        wrap.innerHTML = '';
+        const list = getBookRelics(b);
+        for (const label of list) {
+          const chip = document.createElement('span');
+          chip.className = 'rounded-full border border-[#e2c47d]/55 bg-[#2d141d] px-2.5 py-0.5 text-[11px] text-[#f3d58d]';
+          chip.textContent = `✦ ${label}`;
+          wrap.appendChild(chip);
+        }
+      };
 
-        spinePreview.className = `spine-btn spine-${status} spine-cover-mode h-24 w-9 flex-shrink-0`;
+      const openModal = (slot, startReadOnly = true) => {
+        activeSlot = slot;
+        const b = books[slot - 1] || emptyBook(slot);
+        draftCover = b.cover || '';
+        draftRating = Number(b.rating || 0);
+        draftThemes = { ...Object.fromEntries(THEMES.map((t) => [t, 0])), ...(b.themes || {}) };
+        draftCustomTags = normalizeTags(b.customTags || []);
+        draftBlocks = Array.isArray(b.blocks) ? b.blocks.map((x) => ({ ...x })) : [];
+
+        const rereadsNum = Number(b.rereads || 0);
+        const isRereadFlag = Boolean(b.isReread || rereadsNum > 0);
+
+        $('modalSlotBadge').textContent = `Lomo #${slot}`;
+        $('modalTitle').textContent = b.title || `Ficha de Lectura #${slot}`;
+        $('rereadSeal').classList.toggle('hidden', !isRereadFlag);
+        $('rereadSeal').textContent = rereadsNum > 0 ? `✦ Relectura (${rereadsNum}×)` : '✦ Relectura';
+        renderBookRelicsInModal(b);
+
+        $('fTitle').value = b.title || '';
+        $('fSubtitle').value = b.subtitle || '';
+        $('fAuthor').value = b.author || '';
+        $('fGenre').value = b.genre || '';
+        $('fCustomTagInput').value = '';
+        $('fPages').value = b.pages || '';
+        $('fStatus').value = b.status || 'pending';
+        $('fIsReread').checked = isRereadFlag;
+        $('fRereads').value = rereadsNum;
+        document.querySelectorAll('input[name="fFormat"]').forEach((r) => {
+          r.checked = r.value === (b.format || '');
+        });
+        $('fStart').value = b.startDate || '';
+        $('fEnd').value = b.endDate || '';
+        $('fFavChar').value = b.favChar || '';
+        $('fLeastChar').value = b.leastChar || '';
+        $('fCried').value = b.cried || '';
+        $('fRecommend').value = b.recommend || '';
+        $('fQuote').value = b.quote || '';
+        $('fMood').value = b.mood || '';
+        $('fNotes').value = b.notes || '';
+        $('fOpinion').value = b.opinion || '';
 
         if (draftCover) {
-          img.src = draftCover;
-          img.classList.remove('hidden');
-          placeholder.classList.add('hidden');
-          spineImg.src = draftCover;
-          spineImg.classList.remove('hidden');
+          $('coverPreview').src = draftCover;
+          $('coverPreview').classList.remove('hidden');
+          $('coverPlaceholder').classList.add('hidden');
         } else {
-          img.src = '';
-          img.classList.add('hidden');
-          placeholder.classList.remove('hidden');
-          spineImg.src = '';
-          spineImg.classList.add('hidden');
+          $('coverPreview').src = '';
+          $('coverPreview').classList.add('hidden');
+          $('coverPlaceholder').classList.remove('hidden');
         }
-      }
 
-      function updateCalculatedDays() {
-        const start = document.getElementById('fStart').value;
-        const end = document.getElementById('fEnd').value;
-        const out = document.getElementById('calculatedDays');
-        if (!start || !end) {
-          out.textContent = '— días';
-          return;
-        }
-        const diff = Math.round((new Date(end) - new Date(start)) / 86400000);
-        out.textContent = diff >= 0 ? `${diff + 1} días` : 'Fecha fin anterior a inicio';
-      }
+        $('btnDeleteBook').classList.toggle('hidden', !hasBookContent(b));
+        calcDays();
+        setReadOnlyMode(startReadOnly);
 
-      function openModal(slot) {
-        activeSlot = slot;
-        const book = books[slot - 1];
+        $('modalBackdrop').classList.remove('hidden');
+        $('modalBackdrop').classList.add('flex');
+      };
 
-        document.getElementById('modalSlotBadge').textContent = `Lomo #${slot}`;
-        document.getElementById('spinePreviewNum').textContent = String(slot);
-        document.getElementById('modalTitle').textContent = book.title ? book.title : `Ficha de Lectura · #${slot}`;
-        document.getElementById('fTitle').value = book.title || '';
-        document.getElementById('fSubtitle').value = book.subtitle || '';
-        document.getElementById('fAuthor').value = book.author || '';
-        document.getElementById('fGenre').value = book.genre || '';
-        document.getElementById('fPages').value = book.pages || '';
-        document.getElementById('fStatus').value = book.status || 'pending';
-        document.getElementById('fStart').value = book.startDate || '';
-        document.getElementById('fEnd').value = book.endDate || '';
-        document.getElementById('fFavChar').value = book.favChar || '';
-        document.getElementById('fLeastChar').value = book.leastChar || '';
-        document.getElementById('fCried').value = book.cried || '';
-        document.getElementById('fRecommend').value = book.recommend || '';
-        document.getElementById('fQuote').value = book.quote || '';
-        document.getElementById('fMood').value = book.mood || '';
-        document.getElementById('fNotes').value = book.notes || '';
-        document.getElementById('fOpinion').value = book.opinion || '';
-
-        document.getElementById('btnDeleteBook').classList.toggle('hidden', books.length <= 1);
-
-        document.querySelectorAll('input[name="fFormat"]').forEach(r => {
-          r.checked = r.value === (book.format || 'Digital');
-        });
-
-        draftCover = book.cover || '';
-        draftRating = Number(book.rating || 0);
-        draftThemes = { Romance: 0, Plot: 0, Miedo: 0, Thriller: 0, Humor: 0, Spicy: 0, ...(book.themes || {}) };
-        draftCustomTags = Array.isArray(book.customTags) ? [...book.customTags] : [];
-        draftBlocks = Array.isArray(book.blocks) ? book.blocks.map(blk => ({ ...blk })) : [];
-
-        updateCoverPreview();
-        updateCalculatedDays();
-        renderStars();
-        renderThemes();
-        renderCustomTags();
-        renderDynamicBlocks();
-
-        const backdrop = document.getElementById('modalBackdrop');
-        backdrop.classList.remove('hidden');
-        backdrop.classList.add('flex');
-      }
-
-      function closeModal() {
-        const backdrop = document.getElementById('modalBackdrop');
-        backdrop.classList.add('hidden');
-        backdrop.classList.remove('flex');
+      const closeModal = () => {
+        $('modalBackdrop').classList.add('hidden');
+        $('modalBackdrop').classList.remove('flex');
         activeSlot = null;
-      }
+      };
 
-      function escapeCsv(val) {
-        const str = String(val ?? '');
-        return /[",\n\r]/.test(str) ? `"${str.replace(/"/g, '""')}"` : str;
-      }
+      $('btnEditBook').addEventListener('click', () => setReadOnlyMode(false));
+      $('btnCloseModal').addEventListener('click', closeModal);
+      $('btnCancelModal').addEventListener('click', closeModal);
+      $('fStart').addEventListener('change', calcDays);
+      $('fEnd').addEventListener('change', calcDays);
 
-      function parseCsvLine(line) {
-        const result = [];
-        let current = '';
-        let inQuotes = false;
-        for (let i = 0; i < line.length; i++) {
-          const ch = line[i];
-          if (inQuotes) {
-            if (ch === '"' && line[i + 1] === '"') { current += '"'; i++; }
-            else if (ch === '"') { inQuotes = false; }
-            else { current += ch; }
-          } else if (ch === '"') { inQuotes = true; }
-          else if (ch === ',') { result.push(current); current = ''; }
-          else { current += ch; }
-        }
-        result.push(current);
-        return result;
-      }
-
-      function buildCsvContent() {
-        const headers = [
-          'slot', 'title', 'subtitle', 'author', 'genre', 'customTags', 'pages', 'format', 'status',
-          'startDate', 'endDate', 'rating', 'romance', 'plot', 'miedo', 'thriller', 'humor', 'spicy',
-          'favChar', 'leastChar', 'cried', 'recommend', 'quote', 'mood', 'notes', 'opinion', 'blocksJson'
-        ];
-        const lines = [headers.join(',')];
-        books.forEach(b => {
-          lines.push([
-            b.slot, b.title, b.subtitle, b.author, b.genre,
-            (b.customTags || []).join(' | '), b.pages, b.format, b.status,
-            b.startDate, b.endDate, b.rating,
-            b.themes.Romance, b.themes.Plot, b.themes.Miedo,
-            b.themes.Thriller, b.themes.Humor, b.themes.Spicy,
-            b.favChar, b.leastChar, b.cried, b.recommend,
-            b.quote, b.mood, b.notes, b.opinion,
-            JSON.stringify(b.blocks || [])
-          ].map(escapeCsv).join(','));
-        });
-        return lines.join('\n');
-      }
-
-      function downloadFile(filename, content, mimeType) {
-        const blob = new Blob([content], { type: mimeType });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = filename;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 1000);
-      }
-
-      function runBundleBackup() {
-        const stamp = new Date().toISOString().slice(0, 10);
-        downloadFile(`biblioteca-nocturna-${stamp}.json`, JSON.stringify({ goal: goalTarget, books }, null, 2), 'application/json');
-        setTimeout(() => {
-          downloadFile(`biblioteca-nocturna-${stamp}.csv`, buildCsvContent(), 'text/csv;charset=utf-8;');
-        }, 250);
-        showToast('Respaldo conjunto (JSON + CSV) iniciado.');
-      }
-
-      function importJsonText(text) {
-        const parsed = JSON.parse(text);
-        const rawBooks = Array.isArray(parsed)
-          ? parsed
-          : (parsed && Array.isArray(parsed.books) ? parsed.books : null);
-
-        if (!rawBooks || !rawBooks.length) {
-          showToast('El JSON no contiene libros válidos.');
-          return;
-        }
-        if (parsed && !Array.isArray(parsed) && Number(parsed.goal) >= 1) {
-          goalTarget = Math.round(Number(parsed.goal));
-          try { localStorage.setItem(GOAL_KEY, String(goalTarget)); } catch (e) {}
-        }
-        books = rawBooks.map((b, i) => normalizeBook(b, i + 1));
-        renumberBooks();
-        saveBooks();
-        syncGenreFilterOptions();
-        renderStats();
-        renderShelf();
-        showToast(`JSON restaurado (${books.length} libros).`);
-      }
-
-      function importCsvText(text) {
-        const rawLines = text.split(/\r?\n/).filter(l => l.trim() !== '');
-        if (rawLines.length < 2) {
-          showToast('El CSV está vacío.');
-          return;
-        }
-        const headers = parseCsvLine(rawLines[0]).map(h => h.trim());
-        const idxMap = Object.fromEntries(headers.map((h, i) => [h, i]));
-
-        for (let r = 1; r < rawLines.length; r++) {
-          const cols = parseCsvLine(rawLines[r]);
-          const slot = Number(cols[idxMap.slot] || r);
-          if (slot < 1) continue;
-          while (books.length < slot) books.push(createEmptyBook(books.length + 1));
-
-          const existing = books[slot - 1];
-          const getVal = (key, fallback = '') => (idxMap[key] !== undefined ? (cols[idxMap[key]] ?? fallback) : fallback);
-          const rawTags = getVal('customTags', '');
-          const parsedTags = rawTags ? rawTags.split('|').map(t => t.trim()).filter(Boolean) : existing.customTags;
-
-          let parsedBlocks = existing.blocks;
-          const rawBlocks = getVal('blocksJson', '');
-          if (rawBlocks) {
-            try {
-              const arr = JSON.parse(rawBlocks);
-              if (Array.isArray(arr)) parsedBlocks = arr;
-            } catch (e) {}
-          }
-
-          books[slot - 1] = normalizeBook({
-            ...existing,
-            title: getVal('title', existing.title),
-            subtitle: getVal('subtitle', existing.subtitle),
-            author: getVal('author', existing.author),
-            genre: getVal('genre', existing.genre),
-            customTags: parsedTags,
-            pages: Math.max(0, Number(getVal('pages', existing.pages) || 0)),
-            format: ['Físico', 'Digital', 'Audiolibro'].includes(getVal('format')) ? getVal('format') : existing.format,
-            status: ['pending', 'reading', 'read'].includes(getVal('status')) ? getVal('status') : existing.status,
-            startDate: getVal('startDate', existing.startDate),
-            endDate: getVal('endDate', existing.endDate),
-            rating: Math.min(5, Math.max(0, Number(getVal('rating', existing.rating) || 0))),
-            themes: {
-              Romance: Math.min(5, Math.max(0, Number(getVal('romance', existing.themes.Romance) || 0))),
-              Plot: Math.min(5, Math.max(0, Number(getVal('plot', existing.themes.Plot) || 0))),
-              Miedo: Math.min(5, Math.max(0, Number(getVal('miedo', existing.themes.Miedo) || 0))),
-              Thriller: Math.min(5, Math.max(0, Number(getVal('thriller', existing.themes.Thriller) || 0))),
-              Humor: Math.min(5, Math.max(0, Number(getVal('humor', existing.themes.Humor) || 0))),
-              Spicy: Math.min(5, Math.max(0, Number(getVal('spicy', existing.themes.Spicy) || 0)))
-            },
-            favChar: getVal('favChar', existing.favChar),
-            leastChar: getVal('leastChar', existing.leastChar),
-            cried: getVal('cried', existing.cried),
-            recommend: getVal('recommend', existing.recommend),
-            quote: getVal('quote', existing.quote),
-            mood: getVal('mood', existing.mood),
-            notes: getVal('notes', existing.notes),
-            opinion: getVal('opinion', existing.opinion),
-            blocks: parsedBlocks
-          }, slot);
-        }
-
-        renumberBooks();
-        saveBooks();
-        syncGenreFilterOptions();
-        renderStats();
-        renderShelf();
-        showToast('CSV importado correctamente.');
-      }
-
-      // Eventos
-      document.getElementById('btnAddBook').addEventListener('click', () => {
-        const nextSlot = books.length + 1;
-        books.push(createEmptyBook(nextSlot));
-        if (books.length > goalTarget) {
-          goalTarget = books.length;
-          try { localStorage.setItem(GOAL_KEY, String(goalTarget)); } catch (e) {}
-        }
-        saveBooks();
-        renderStats();
-        renderShelf();
-        openModal(nextSlot);
-        showToast(`Libro #${nextSlot} añadido.`);
+      $('fIsReread').addEventListener('change', (e) => {
+        const cur = Number($('fRereads').value) || 0;
+        if (e.target.checked && cur === 0) $('fRereads').value = 1;
+        if (!e.target.checked) $('fRereads').value = 0;
       });
 
-      function toggleCoverMode() {
-        coverMode = !coverMode;
-        try { localStorage.setItem(VIEW_KEY, coverMode ? 'cover' : 'spine'); } catch (e) {}
-        updateViewToggleUI();
-        renderShelf();
-        showToast(coverMode ? 'Vista de portadas activada.' : 'Vista de lomos góticos activada.');
-      }
-
-      document.getElementById('btnToggleView').addEventListener('click', toggleCoverMode);
-      document.getElementById('btnToolsToggleView').addEventListener('click', toggleCoverMode);
-
-      document.getElementById('goalInput').addEventListener('change', (e) => {
-        goalTarget = Math.max(1, Math.min(9999, Math.round(Number(e.target.value) || INITIAL_SLOTS)));
-        try { localStorage.setItem(GOAL_KEY, String(goalTarget)); } catch (e) {}
-        renderStats();
+      $('btnAddCustomTag').addEventListener('click', () => {
+        addTagToDraft($('fCustomTagInput').value);
+        $('fCustomTagInput').value = '';
       });
 
-      const toolsPopover = document.getElementById('toolsPopover');
-      document.getElementById('btnOpenTools').addEventListener('click', () => toolsPopover.classList.toggle('hidden'));
-      document.getElementById('btnCloseTools').addEventListener('click', () => toolsPopover.classList.add('hidden'));
-      document.getElementById('btnBundleBackup').addEventListener('click', runBundleBackup);
-
-      document.getElementById('inputImportUnified').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          const text = String(reader.result || '');
-          try {
-            if (file.name.toLowerCase().endsWith('.csv')) importCsvText(text);
-            else importJsonText(text);
-          } catch (err) {
-            showToast('No se pudo importar el archivo seleccionado.');
-          }
-        };
-        reader.readAsText(file);
-        e.target.value = '';
-      });
-
-      document.getElementById('btnResetDemo').addEventListener('click', () => {
-        books = createInitialLibrary();
-        goalTarget = INITIAL_SLOTS;
-        saveBooks();
-        try { localStorage.setItem(GOAL_KEY, String(goalTarget)); } catch (e) {}
-        syncGenreFilterOptions();
-        renderStats();
-        renderShelf();
-        toolsPopover.classList.add('hidden');
-        showToast('Ejemplo inicial restaurado.');
-      });
-
-      document.getElementById('btnAddCustomTag').addEventListener('click', () => {
-        const input = document.getElementById('fCustomTagInput');
-        const tag = input.value.trim();
-        if (!tag) return;
-        if (!draftCustomTags.some(t => t.toLowerCase() === tag.toLowerCase())) {
-          draftCustomTags.push(tag);
-          renderCustomTags();
-        }
-        input.value = '';
-        input.focus();
-      });
-
-      document.getElementById('fCustomTagInput').addEventListener('keydown', (e) => {
+      $('fCustomTagInput').addEventListener('keydown', (e) => {
         if (e.key === 'Enter') {
           e.preventDefault();
-          document.getElementById('btnAddCustomTag').click();
+          addTagToDraft($('fCustomTagInput').value);
+          $('fCustomTagInput').value = '';
         }
       });
 
-      document.getElementById('btnAddBlock').addEventListener('click', () => {
-        const type = document.getElementById('newBlockType').value;
-        draftBlocks.push({
-          id: `blk_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
-          type,
-          label: '',
-          text: ''
-        });
-        renderDynamicBlocks();
+      $('btnAddBlock').addEventListener('click', () => {
+        draftBlocks.push({ type: $('newBlockType').value, text: '' });
+        renderBlocksUI();
       });
 
-      document.getElementById('bookForm').addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!activeSlot) return;
-
-        const savedSlot = activeSlot;
-        const checkedFormat = document.querySelector('input[name="fFormat"]:checked');
-        books[savedSlot - 1] = normalizeBook({
-          title: document.getElementById('fTitle').value.trim(),
-          subtitle: document.getElementById('fSubtitle').value.trim(),
-          author: document.getElementById('fAuthor').value.trim(),
-          genre: document.getElementById('fGenre').value.trim(),
-          customTags: [...draftCustomTags],
-          pages: Math.max(0, Number(document.getElementById('fPages').value || 0)),
-          format: checkedFormat ? checkedFormat.value : 'Digital',
-          status: document.getElementById('fStatus').value,
-          startDate: document.getElementById('fStart').value,
-          endDate: document.getElementById('fEnd').value,
-          rating: draftRating,
-          themes: { ...draftThemes },
-          favChar: document.getElementById('fFavChar').value.trim(),
-          leastChar: document.getElementById('fLeastChar').value.trim(),
-          cried: document.getElementById('fCried').value,
-          recommend: document.getElementById('fRecommend').value,
-          quote: document.getElementById('fQuote').value.trim(),
-          mood: document.getElementById('fMood').value.trim(),
-          notes: document.getElementById('fNotes').value.trim(),
-          opinion: document.getElementById('fOpinion').value.trim(),
-          blocks: draftBlocks.map(blk => ({ ...blk })),
-          cover: draftCover
-        }, savedSlot);
-
-        saveBooks();
-        syncGenreFilterOptions();
-        renderStats();
-        renderShelf();
-        closeModal();
-        showToast(`Ficha #${savedSlot} guardada.`);
-      });
-
-      document.getElementById('btnDeleteBook').addEventListener('click', () => {
-        if (!activeSlot || books.length <= 1) return;
-        books.splice(activeSlot - 1, 1);
-        renumberBooks();
-        saveBooks();
-        syncGenreFilterOptions();
-        renderStats();
-        renderShelf();
-        closeModal();
-        showToast('Libro eliminado y lomos renumerados.');
-      });
-
-      document.getElementById('btnClearBook').addEventListener('click', () => {
-        if (!activeSlot) return;
-        const clearedSlot = activeSlot;
-        books[clearedSlot - 1] = createEmptyBook(clearedSlot);
-        saveBooks();
-        syncGenreFilterOptions();
-        renderStats();
-        renderShelf();
-        closeModal();
-        showToast(`Ficha #${clearedSlot} vaciada.`);
-      });
-
-      document.getElementById('coverInput').addEventListener('change', (e) => {
-        const file = e.target.files && e.target.files[0];
+      $('coverInput').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
         if (!file) return;
         const reader = new FileReader();
         reader.onload = () => {
-          draftCover = typeof reader.result === 'string' ? reader.result : '';
-          updateCoverPreview();
+          draftCover = String(reader.result || '');
+          $('coverPreview').src = draftCover;
+          $('coverPreview').classList.remove('hidden');
+          $('coverPlaceholder').classList.add('hidden');
         };
         reader.readAsDataURL(file);
       });
 
-      document.getElementById('btnRemoveCover').addEventListener('click', () => {
+      $('btnRemoveCover').addEventListener('click', () => {
         draftCover = '';
-        document.getElementById('coverInput').value = '';
-        updateCoverPreview();
+        $('coverInput').value = '';
+        $('coverPreview').src = '';
+        $('coverPreview').classList.add('hidden');
+        $('coverPlaceholder').classList.remove('hidden');
       });
 
-      document.getElementById('fStatus').addEventListener('change', updateCoverPreview);
-      document.getElementById('fStart').addEventListener('change', updateCalculatedDays);
-      document.getElementById('fEnd').addEventListener('change', updateCalculatedDays);
-      document.getElementById('btnCloseModal').addEventListener('click', closeModal);
-      document.getElementById('btnCancelModal').addEventListener('click', closeModal);
-      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
-        if (e.target.id === 'modalBackdrop') closeModal();
+      $('bookForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (isReadOnly || activeSlot == null) return;
+        const fmt = document.querySelector('input[name="fFormat"]:checked')?.value || '';
+        const genreVal = $('fGenre').value.trim();
+        if (genreVal) savedTags = normalizeTags([...savedTags, genreVal]);
+
+        const rereadsVal = Math.max(0, Number($('fRereads').value) || 0);
+        const isRereadVal = $('fIsReread').checked || rereadsVal > 0;
+
+        books[activeSlot - 1] = {
+          slot: activeSlot,
+          title: $('fTitle').value.trim(),
+          subtitle: $('fSubtitle').value.trim(),
+          author: $('fAuthor').value.trim(),
+          genre: genreVal,
+          customTags: normalizeTags(draftCustomTags),
+          pages: Math.max(0, Number($('fPages').value) || 0),
+          status: $('fStatus').value,
+          isReread: isRereadVal,
+          rereads: isRereadVal ? Math.max(1, rereadsVal) : 0,
+          format: fmt,
+          startDate: $('fStart').value,
+          endDate: $('fEnd').value,
+          rating: draftRating,
+          themes: { ...draftThemes },
+          favChar: $('fFavChar').value.trim(),
+          leastChar: $('fLeastChar').value.trim(),
+          cried: $('fCried').value,
+          recommend: $('fRecommend').value,
+          quote: $('fQuote').value.trim(),
+          mood: $('fMood').value.trim(),
+          notes: $('fNotes').value.trim(),
+          opinion: $('fOpinion').value.trim(),
+          cover: draftCover,
+          blocks: draftBlocks.filter((blk) => String(blk.text || '').trim() !== '')
+        };
+
+        saveState();
+        renderShelf();
+        closeModal();
+        toast('Ficha guardada');
       });
 
-      document.getElementById('searchInput').addEventListener('input', renderShelf);
-      document.getElementById('statusFilter').addEventListener('change', renderShelf);
-      document.getElementById('formatFilter').addEventListener('change', renderShelf);
-      document.getElementById('genreFilter').addEventListener('change', renderShelf);
+      $('btnClearBook').addEventListener('click', () => {
+        if (activeSlot == null) return;
+        books[activeSlot - 1] = emptyBook(activeSlot);
+        saveState();
+        renderShelf();
+        closeModal();
+        toast('Ficha vaciada');
+      });
 
-      // Arranque
-      loadBooks();
-      updateViewToggleUI();
-      syncGenreFilterOptions();
-      renderStats();
+      $('btnDeleteBook').addEventListener('click', () => {
+        if (activeSlot == null) return;
+        books[activeSlot - 1] = emptyBook(activeSlot);
+        saveState();
+        renderShelf();
+        closeModal();
+        toast('Libro eliminado');
+      });
+
+      $('btnAddBook').addEventListener('click', () => {
+        const free = books.find((b) => !hasBookContent(b));
+        if (free) {
+          openModal(free.slot, false);
+        } else {
+          const nextSlot = books.length + 1;
+          books.push(emptyBook(nextSlot));
+          saveState();
+          renderShelf();
+          openModal(nextSlot, false);
+        }
+      });
+
+      const toggleView = () => {
+        coverMode = !coverMode;
+        saveState();
+        renderShelf();
+      };
+      $('btnToggleView').addEventListener('click', toggleView);
+      $('btnToolsToggleView').addEventListener('click', toggleView);
+
+      $('goalInput').addEventListener('change', (e) => {
+        const val = Math.max(1, Number(e.target.value) || INITIAL_SLOTS);
+        goalTarget = val;
+        if (val > books.length) {
+          for (let i = books.length; i < val; i++) books.push(emptyBook(i + 1));
+        }
+        saveState();
+        renderShelf();
+      });
+
+      ['searchInput', 'statusFilter', 'formatFilter', 'genreFilter'].forEach((id) => {
+        $(id).addEventListener('input', renderShelf);
+        $(id).addEventListener('change', renderShelf);
+      });
+
+      $('btnOpenTools').addEventListener('click', () => $('toolsPopover').classList.toggle('hidden'));
+      $('btnCloseTools').addEventListener('click', () => $('toolsPopover').classList.add('hidden'));
+
+      $('btnExportJson').addEventListener('click', () => {
+        const payload = JSON.stringify({ goalTarget, savedTags, books }, null, 2);
+        const blob = new Blob([payload], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `biblioteca-nocturna-${new Date().toISOString().slice(0, 10)}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        toast('Respaldo descargado');
+      });
+
+      $('inputImportJson').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result || '{}'));
+            if (Array.isArray(parsed.books)) {
+              books = parsed.books.map((b, i) => ({ ...emptyBook(i + 1), ...b, slot: i + 1 }));
+              goalTarget = Number(parsed.goalTarget) || Math.max(INITIAL_SLOTS, books.length);
+              savedTags = normalizeTags(parsed.savedTags || []);
+              $('goalInput').value = goalTarget;
+              saveState();
+              renderShelf();
+              toast('Biblioteca restaurada');
+            }
+          } catch {
+            toast('No se pudo restaurar ese archivo');
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      $('btnResetDemo').addEventListener('click', () => {
+        books = Array.from({ length: INITIAL_SLOTS }, (_, i) => emptyBook(i + 1));
+        saveState();
+        renderShelf();
+        $('toolsPopover').classList.add('hidden');
+        toast('Estantería restablecida');
+      });
+
+      loadState();
       renderShelf();
     })();
   </script>
